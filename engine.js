@@ -188,7 +188,7 @@
       if (!workers.length && location.protocol !== 'file:') {
         try {
           for (let i = 0; i < 2; i++) {
-            const w = new Worker('worker.js?v=4');
+            const w = new Worker('worker.js?v=6');
             w.onmessage = (e) => { if (e.data.epoch === epoch) arrived.push(e.data); };
             w.onerror = (e) => { console.warn('World worker unavailable, generating on the main thread.', e.message); workers.forEach((v) => v.terminate()); workers = []; pending.clear(); };
             workers.push(w);

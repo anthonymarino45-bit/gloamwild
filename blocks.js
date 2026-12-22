@@ -669,17 +669,17 @@
     for (const e of [1, 30.5]) { p.stroke(0, e, 32, e, 3, 3, '#3a4664'); p.stroke(e, 0, e, 32, 3, 3, '#3a4664'); } for (const [x, y] of [[2, 2], [30, 2], [2, 30], [30, 30]]) p.blob(x, y, 2, 2, '#e08838');
   });
   tile('hull_light', 1, (p) => { p.fill('#59657e'); p.wrap = false; p.stroke(5, 16, 27, 16, 15, 15, '#3c465e'); p.stroke(6, 16, 26, 16, 10, 10, '#ffd9a0'); p.stroke(7, 16, 25, 16, 6, 6, '#fffbe8'); for (let x = 9; x < 26; x += 5) p.stroke(x, 10, x, 22, 1, 1, '#8c7a78'); });
-  tile('prism_top', 0.15, (p) => {
-    const hues = ['#ffd0ec', '#d8ccff', '#bfe8ff', '#c8ffe8', '#fff2c4'];
-    p.fill((x, y) => { const d = Math.max(Math.abs(x - 15.5), Math.abs((x - 15.5) * 0.5 + (y - 15.5) * 0.866), Math.abs((x - 15.5) * 0.5 - (y - 15.5) * 0.866)); return d > 13.4 ? ramp(['#a9a3d8', '#c4c0ea'], p.noise(x, y, 8)) : d > 12 ? '#ffffff' : ramp(hues, (d / 12 + p.noise(x, y, 2) * 0.6) % 1); });
+  tile('prism_top', 0.05, (p) => {
+    const hues = ['#c78fb4', '#9d8fd0', '#83b2d0', '#8accb4', '#cfbf8c'];
+    p.fill((x, y) => { const d = Math.max(Math.abs(x - 15.5), Math.abs((x - 15.5) * 0.5 + (y - 15.5) * 0.866), Math.abs((x - 15.5) * 0.5 - (y - 15.5) * 0.866)); return d > 13.4 ? ramp(['#7a73b0', '#928dc4'], p.noise(x, y, 8)) : d > 12 ? '#d6d2ea' : ramp(hues, (d / 12 + p.noise(x, y, 2) * 0.6) % 1); });
   });
   tile('prism_side', 0.15, (p) => {
     const hues = ['#b8a4ee', '#8fc0f0', '#a4ead8', '#f6e4b4', '#f4b4d8', '#b8a4ee'];
     p.fill((x, y) => { const f = Math.floor(x / 8), c = ramp(hues, mod(y / 32 + f * 0.27 + p.noise(x, y, 4) * 0.16, 1)), k = x % 8; return k < 1 ? mix(c, [80, 70, 150], 0.55) : k < 2.4 ? mix(c, [255, 255, 255], 0.55) : mix(c, [70, 80, 160], k > 6 ? 0.25 : 0.08); });
   });
-  tile('prism_crystal', 0.9, (p) => {
-    const pts = p.scatter(8), hues = ['#ff8fd0', '#a48cff', '#6cd8ff', '#8cffd0', '#ffe890'];
-    p.cells(pts, (x, y, edge, id, dx, dy) => setRGB(p, x, y, edge < 0.9 ? '#ffffff' : mix(asRGB(hues[id % 5]), dx - dy > 0 ? [255, 255, 255] : [90, 60, 190], dx - dy > 0 ? 0.35 : 0.22)));
+  tile('prism_crystal', 0.32, (p) => {
+    const pts = p.scatter(8), hues = ['#e0589c', '#7a5ce6', '#3ca6de', '#4cd0a0', '#dcb450'];
+    p.cells(pts, (x, y, edge, id, dx, dy) => setRGB(p, x, y, edge < 0.9 ? '#e6dcf6' : mix(asRGB(hues[id % 5]), dx - dy > 0 ? [255, 255, 255] : [60, 36, 150], dx - dy > 0 ? 0.18 : 0.25)));
   });
   const starField = (p, n) => { for (let i = 0; i < n; i++) p.px(p.range(0, 32), p.range(0, 32), p.pick(['#ffffff', '#c8b0ff', '#8cd8ff', '#ffc0ec'])); star(p, 7, 9, '#a890ff'); star(p, 22, 23, '#80c8ff'); };
   const paintVoid = (p) => { p.fill((x, y) => ramp(['#110a24', '#22133f', '#3d1f62', '#1b1036'], p.fbm(x, y, 2) * 1.3 - 0.15)); for (let i = 0; i < 3; i++) p.stroke(p.range(0, 32), p.range(0, 32), p.range(0, 32), p.range(0, 32), 1, 0.6, '#7a40b0', '#3d1f62', 0.6, 3); };

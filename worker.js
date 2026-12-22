@@ -1,6 +1,6 @@
 // Generates chunks off the main thread. Falls back to the main thread if workers are unavailable.
 self.window = self;
-importScripts('blocks.js?v=4', 'worldgen.js?v=4');
+importScripts('blocks.js?v=6', 'worldgen.js?v=6');
 let gen = null;
 let epoch = 0;
 onmessage = (e) => {
