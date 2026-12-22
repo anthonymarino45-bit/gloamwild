@@ -290,16 +290,16 @@
     const e = 0.0005;
     const x0 = floor(x - hw + e), x1 = floor(x + hw - e), z0 = floor(z - hw + e), z1 = floor(z + hw - e);
     const y0 = floor(y + e), y1 = floor(y + h - e);
-    for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) for (let k = z0; k <= z1; k++) if (W.solid(i, j, k)) return true;
+    for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) for (let k = z0; k <= z1; k++) if (W.wall(i, j, k)) return true;
     return false;
   }
   /** Y of the ground top near y, searching a little up and then down. */
   function groundNear(x, y, z, up = 2, reach = 5) {
     const ix = floor(x), iz = floor(z), end = floor(y - reach);
     let j = floor(y + up);
-    while (j > end && W.solid(ix, j, iz)) j--;       // start in open air
+    while (j > end && W.wall(ix, j, iz)) j--;       // start in open air
     if (j <= end) return floor(y);
-    for (; j >= end; j--) if (W.solid(ix, j, iz)) return j + 1;
+    for (; j >= end; j--) if (W.wall(ix, j, iz)) return j + 1;
     return y - reach;
   }
   function surface(x, z) { return W.surfaceY(floor(x), floor(z)); }
@@ -582,7 +582,7 @@
   function updateEgg(e, dt) {
     const before = e.hatchT;
     eggLooks(e, dt);
-    if (!W.solid(floor(e.x), floor(e.y - 0.05), floor(e.z)) && e.y > 1) { e.y -= 5 * dt; if (W.solid(floor(e.x), floor(e.y), floor(e.z))) e.y = floor(e.y) + 1; }
+    if (!W.wall(floor(e.x), floor(e.y - 0.05), floor(e.z)) && e.y > 1) { e.y -= 5 * dt; if (W.wall(floor(e.x), floor(e.y), floor(e.z))) e.y = floor(e.y) + 1; }
     if (!e.placed) return;
     if ((before > 4 && e.hatchT <= 4) || (before > 2 && e.hatchT <= 2)) { sfx('break_glass', e.x, e.y, e.z, 0.35, 1.6); e.squashV = 5; }
     if (e.hatchT <= 0) hatch(e);
@@ -830,7 +830,7 @@
       const id = W.get(ix, j, iz);
       if (id === GW.B.MAGMA) { bad = c.key !== 'cinderhulk'; break; }
       if (id === GW.B.WATER) { bad = !c.sp.swim && !c.inWater && !c.tamed; break; }
-      if (W.solid(ix, j, iz)) break;
+      if (W.wall(ix, j, iz)) break;
     }
     if (bad) { c.avoidA = c.side * 2.3; c.avoidT = 0.7; if (Math.random() < 0.25) c.side = -c.side; c.vx *= 0.3; c.vz *= 0.3; }
   }
@@ -1551,7 +1551,7 @@
         if (struck) { landShot(p, struck); return; }
       }
       if (p.y < -4 || !W.loaded(floor(p.x), floor(p.z))) { p.on = false; return; }
-      if ((p.t > 0.08 || p.type === 'bolt') && W.solid(floor(p.x), floor(p.y), floor(p.z))) landShot(p, null);
+      if ((p.t > 0.08 || p.type === 'bolt') && W.wall(floor(p.x), floor(p.y), floor(p.z))) landShot(p, null);
   }
   function popShot(p) {
     burst(p.x, p.y, p.z, 14, shotColor(p), 5, 0.12, 0.6, p.type === 'web' ? 0.2 : 1);
@@ -2012,7 +2012,7 @@
       const k = damp(16, dt), ox = c.x, oy = c.y, oz = c.z, b = damp(12, dt);
       c.x += (c.pose.x - c.x) * k; c.y += (c.pose.y - c.y) * k; c.z += (c.pose.z - c.z) * k; c.yaw = wrap(c.yaw + wrap(c.pose.yaw - c.yaw) * k);
       c.vx += ((c.x - ox) / dt - c.vx) * b; c.vy += ((c.y - oy) / dt - c.vy) * b; c.vz += ((c.z - oz) / dt - c.vz) * b;
-      c.onGround = c.sp.fly ? false : W.solid(floor(c.x), floor(c.y - 0.2), floor(c.z));
+      c.onGround = c.sp.fly ? false : W.wall(floor(c.x), floor(c.y - 0.2), floor(c.z));
     } else { c.vx = c.vz = 0; }
     c.wantYaw = null; c.stepOff = 0;
   }

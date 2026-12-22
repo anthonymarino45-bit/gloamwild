@@ -479,3 +479,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); 
 .gw-osk-key[aria-pressed=true], .gw-osk-done { background: linear-gradient(100deg, #ffcf70, #ff9a72); color: #351338 !important; }
 @media (max-height: 560px) { .gw-osk-key { height: 32px; } .gw-osk-text { height: 32px; line-height: 32px; } }
 .is-pad .gw-book-body { padding-top: 16px; }
+
+/* Furnace queue */
+.gw-fire { display: flex; flex-wrap: wrap; gap: 8px; min-height: 58px; align-items: center; padding: 6px 12px; border-radius: 18px 24px 16px 26px; background: linear-gradient(90deg, rgba(224, 86, 42, .34), rgba(122, 48, 90, .3)); }
+.gw-job { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px 8px 6px; border-radius: 12px; background: rgba(35, 19, 60, .55); overflow: hidden; }
+.gw-job i { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: #ffb347; }

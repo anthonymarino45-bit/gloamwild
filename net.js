@@ -5,7 +5,7 @@
   'use strict';
   const GW = window.GW;
   const LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', SRI = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';
-  const PREFIX = 'gloamwild-v2-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', MAX = 4, RATE = 1 / 12;
+  const PREFIX = 'gloamwild-v3-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', MAX = 4, RATE = 1 / 12;
   const COLORS = ['#ffb347', '#5fe0c0', '#ff7f9f', '#a99bff'];
   let peer = null, hostConn = null, acc = 0, editsOut = [], applying = false, session = 0;
   const guests = new Map();  // connection -> {proxy, last}
@@ -193,7 +193,7 @@
   function welcome(m) {
     const w = m.world, saved = GW.game.guestSave(w.seed), P = GW.player; P.name = Net.name; P.netId = String(m.id); P.color = String(m.color);
     Net.mode = 'guest'; GW.players = [P]; if (P.netId !== P.id) P.id = P.netId;
-    GW.game.startAsGuest({ seed: w.seed, gv: w.gv, edits: w.edits, time: w.time, spawn: w.spawn, inv: saved && saved.inv, player: saved && saved.player });
+    GW.game.startAsGuest({ seed: w.seed, gv: w.gv, edits: w.edits, time: w.time, spawn: w.spawn, inv: saved && saved.inv, player: saved && saved.player, jobs: saved && saved.jobs, furn: saved && saved.furn });
   }
   function fromHost(m) {
     if (!m || typeof m !== 'object') return; const P = GW.player, UI = GW.UI;

@@ -84,7 +84,7 @@
     player.vel.fill(0); fallTop = player.pos[1]; hook = null; mine = null; waiting = true; invuln = 3; breath = 12; sky.eclipse = 0;
     if (s.inv) Inv.restore(s.inv); else { Inv.clear(); Inv.add('berry', 5); Inv.add('lantern', 1); }
     if (s.creatures) GW.Creatures.restore(s.creatures);
-    game.won = !!s.won; saveT = 0; autosaveOk = true;
+    loadJobs(s.jobs); hasFurnace = !!s.furn; game.won = !!s.won; saveT = 0; autosaveOk = true;
     UI.show(null); UI.close(); game.state = 'playing'; lock();
     if (!p) setTimeout(() => UI.toast('Gather wood, build a shelter, and light it before dusk.'), 2500);
   }
@@ -92,8 +92,8 @@
     if (game.state === 'title') return;
     const p = { pos: player.pos.map((v) => +v.toFixed(2)), hp: player.dead ? 100 : player.hp, food: player.food, yaw: player.yaw };
     if (player.dead) p.pos = spawnPt.slice();
-    if (GW.Net && GW.Net.mode === 'guest') { store.set('gloamwild-guest-' + seed, { inv: Inv.serialize(), player: p }); return; }
-    const ok = store.set(SAVE, { v: 1, gv: worldV, seed, edits: W.exportEdits(), chests: [...chests], time: { day: time.day, t: time.t }, spawn: spawnPt, player: p, inv: Inv.serialize(), creatures: GW.Creatures.serialize(), won: game.won });
+    if (GW.Net && GW.Net.mode === 'guest') { store.set('gloamwild-guest-' + seed, { inv: Inv.serialize(), player: p, jobs, furn: hasFurnace }); return; }
+    const ok = store.set(SAVE, { v: 1, gv: worldV, seed, edits: W.exportEdits(), chests: [...chests], time: { day: time.day, t: time.t }, spawn: spawnPt, player: p, inv: Inv.serialize(), creatures: GW.Creatures.serialize(), won: game.won, jobs, furn: hasFurnace });
     if (!ok && autosaveOk) { autosaveOk = false; UI.toast('This browser could not save your world.'); }
   }
   game.guestSave = (s) => store.get('gloamwild-guest-' + s);
@@ -187,19 +187,23 @@
 
   // ---------------------------------------------------------------- movement
   const HW = .3;
-  function collides(x, y, z, h) {
-    for (let by = fl(y); by <= fl(y + h - .001); by++) for (let bz = fl(z - HW); bz <= fl(z + HW - .001); bz++) for (let bx = fl(x - HW); bx <= fl(x + HW - .001); bx++) if (W.solid(bx, by, bz)) return true;
-    return false;
-  }
+  const collides = (x, y, z, h) => W.hits(x - HW, y, z - HW, x + HW, y + h, z + HW);
   function moveAxis(a, d) {
-    const p = player.pos; if (!d) return false; const o = p[a]; p[a] += d;
+    const p = player.pos; if (!d) return false; const o = p[a], stuck = collides(p[0], p[1], p[2], 1.8); p[a] = o + d;
     if (!collides(p[0], p[1], p[2], 1.8)) return false;
-    if (d > 0) { const ext = a === 1 ? 1.8 : HW; p[a] = Math.ceil(o + ext - 1e-4) - ext - .0005; } else { const ext = a === 1 ? 0 : HW; p[a] = fl(o - ext + 1e-4) + ext + .0005; }
-    if (collides(p[0], p[1], p[2], 1.8)) p[a] = o;
-    return true;
+    if (stuck && !(a === 1 && d < 0)) return false; // a door closed on you: let yourself out
+    let lo = 0, hi = 1; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; p[a] = o + d * m; if (collides(p[0], p[1], p[2], 1.8)) hi = m; else lo = m; }
+    p[a] = o + d * lo; return true;
   }
+  // Walk up stairs, slabs and rugs without jumping.
+  function stepUp(a, want) {
+    const p = player.pos, y = p[1], o = p[a]; p[1] = y + .56; p[a] = want;
+    if (!collides(p[0], p[1], p[2], 1.8)) { moveAxis(1, -.56); const rise = p[1] - y; if (rise > .01) { eyeH -= rise; return true; } }
+    p[1] = y; p[a] = o; return false;
+  }
+  let bumped = false;
   const charm = () => { const c = Inv.gear.charm; return c && (c.key || c); };
-  let jetting = false, jetS = 0, denied = 0;
+  let jetting = false, jetS = 0, denied = 0, climbS = 0;
   const hasGlider = () => Inv.count('glider') > 0 || (Inv.gear.charm && (Inv.gear.charm.key || Inv.gear.charm) === 'glider');
   function dash() {
     if (dashT > 0 || player.riding) return; if (player.stamina < 25) { UI.staminaFlash?.(); return; }
@@ -248,6 +252,9 @@
     } else if (player.inWater) {
       v[1] += (-3 - v[1]) * Math.min(1, dt * 2.2); if (jump) v[1] += dt * 26; if (sneak) v[1] -= dt * 14; v[1] = clamp(v[1], -6, 4.6); fallTop = p[1];
       if (jump && !liq(mid) && (f || s)) v[1] = Math.max(v[1], 6.2);
+    } else if (GW.blocks[feet].climb || GW.blocks[mid].climb || GW.blocks[W.get(fl(p[0]), fl(p[1] + .05), fl(p[2]))].climb) {
+      const want = jump || (bumped && (f || s)) ? 3.6 : sneak ? 0 : player.onGround ? -1 : -2.6; v[1] += (want - v[1]) * Math.min(1, dt * 14); fallTop = p[1]; airT = 0;
+      if (Math.abs(v[1]) > 1 && !player.onGround && (climbS -= dt * Math.abs(v[1])) < 0) { climbS = 1.5; Audio.sfx('step_wood', { vol: .4 }); }
     } else {
       v[1] -= 25 * dt;
       if (jump && coyote > 0 && v[1] < 1) { v[1] = 8.7; coyote = 0; Audio.sfx('jump'); airT = 0; }
@@ -262,14 +269,14 @@
       if (jump && !jetting && v[1] < -.5 && airT > .35 && hasGlider()) { gliding = true; v[1] = Math.max(v[1], -2.1); fallTop = p[1]; }
       v[1] = Math.max(v[1], -52);
     }
-    const n = Math.max(1, Math.ceil(Math.hypot(v[0], v[1], v[2]) * dt / .35)), h = dt / n, preY = v[1]; let hitG = false;
+    const n = Math.max(1, Math.ceil(Math.hypot(v[0], v[1], v[2]) * dt / .35)), h = dt / n, preY = v[1]; let hitG = false; bumped = false;
     for (let i = 0; i < n; i++) {
       const y0 = p[1];
       if (moveAxis(1, v[1] * h)) { if (v[1] < 0) hitG = true; v[1] = 0; }
       for (const a of [0, 2]) {
         const o = p[a];
         if (sneak && player.onGround) { p[a] += v[a] * h; const edge = !collides(p[0], p[1] - .1, p[2], 1.8); p[a] = o; if (edge) { v[a] = 0; continue; } }
-        if (moveAxis(a, v[a] * h)) { if (hook) { hook.t += .03; } v[a] = 0; }
+        if (moveAxis(a, v[a] * h)) { if (player.onGround && !hook && !sneak && stepUp(a, o + v[a] * h)) continue; if (hook) { hook.t += .03; } v[a] = 0; bumped = true; }
       }
       void y0;
     }
@@ -358,13 +365,14 @@
   }
   function breakBlock(x, y, z) {
     const id = W.get(x, y, z), b = GW.blocks[id], it = heldItem(), tier = it && it.tool && it.tool === b.tool ? it.tier || 0 : 0;
-    breakEffect(x, y, z, id); yieldDrops(x, y, z, b, tier); removeAt(x, y, z, id);
+    breakEffect(x, y, z, id); yieldDrops(x, y, z, b, tier); removeAt(x, y, z);
     if (b.interact === 'chest') spillChest(x, y, z);
     if (isLog(id) && it && it.tool === 'axe') timber(x, y, z, id);
     player.food = Math.max(0, player.food - .03);
   }
   function removeAt(x, y, z) {
-    W.set(x, y, z, 0);
+    const q = GW.blocks[W.get(x, y, z)].pair; W.set(x, y, z, 0);
+    if (q && W.get(x + q[0], y + q[1], z + q[2]) === q[3]) W.set(x + q[0], y + q[1], z + q[2], 0); // the other half of a bed or door
     const up = W.get(x, y + 1, z); if (up && GW.blocks[up].kind === 'cross') { breakEffect(x, y + 1, z, up); yieldDrops(x, y + 1, z, GW.blocks[up], 9); W.set(x, y + 1, z, 0); }
     waterQ.push({ x, y, z, t: .12 });
   }
@@ -424,11 +432,18 @@
       case 'craft': menu('craft', { bench: true }); return true;
       case 'chest': requestChest(h.x, h.y, h.z); return true;
       case 'bed': sleep(h); return true;
+      case 'furnace': menu('furnace', { at: [h.x, h.y, h.z] }); return true;
+      case 'swing': swingOpen(h, b); return true;
       case 'altar': altar(); return true;
       case 'shop': menu('shop'); Audio.sfx('shop'); return true;
       case 'door': toggleDoor(h); return true;
       default: return false;
     }
+  }
+  function swingOpen(h, b) {
+    const q = b.pair; W.set(h.x, h.y, h.z, b.swing);
+    if (q && W.get(h.x + q[0], h.y + q[1], h.z + q[2]) === q[3]) W.set(h.x + q[0], h.y + q[1], h.z + q[2], GW.blocks[q[3]].swing);
+    swing(); Audio.sfx('door', { x: h.x, y: h.y, z: h.z });
   }
   // The hall door is one pane made of nine blocks, so all of it swings together.
   function toggleDoor(h) {
@@ -464,6 +479,30 @@
   }
   game.wake = () => { if (time.t > .4) { time.t = .01; time.day++; } UI.toast('Dawn breaks over the wilds.'); Audio.sfx('dawn'); save(); };
 
+  // Cooking. Ingredients go in at once; each player's batches keep going while they do other things nearby or far away.
+  const jobs = []; let hasFurnace = false, emberT = 0; const JOBS_MAX = 8;
+  const jobsAt = (at) => jobs.filter((j) => j.p[0] === at[0] && j.p[1] === at[1] && j.p[2] === at[2]);
+  game.cookJobs = jobsAt;
+  game.cook = (r, at) => {
+    if (!r || !r.furnace || !Inv.canCraft(r, 'furnace')) return 'You are missing ingredients'; if (jobsAt(at).length >= JOBS_MAX) return 'The furnace is full';
+    for (const [k, n] of r.in) Inv.remove(k, n); jobs.push({ p: at.slice(), out: r.out.slice(), in: r.in.map((q) => q.slice()), t: 0, T: r.secs || 5 }); return null;
+  };
+  function loadJobs(list) {
+    jobs.length = 0; const ok = (q) => Array.isArray(q) && GW.items[q[0]] && q[1] > 0;
+    for (const j of Array.isArray(list) ? list : []) if (j && Array.isArray(j.p) && j.p.every(Number.isInteger) && ok(j.out) && Array.isArray(j.in) && j.in.every(ok)) jobs.push({ p: j.p, out: j.out, in: j.in, t: +j.t || 0, T: +j.T || 5 });
+  }
+  function cooking(dt) {
+    const busy = new Set(); emberT -= dt; const puff = emberT <= 0; if (puff) emberT = .16;
+    for (let i = 0; i < jobs.length; i++) {
+      const j = jobs[i], [x, y, z] = j.p, k = ck(x, y, z), here = W.loaded(x, z), first = !busy.has(k); busy.add(k); // one batch at a time in each furnace
+      if (here && GW.blocks[W.get(x, y, z)].interact !== 'furnace') { for (const q of j.in) addDrop(x + .5, y + .5, z + .5, q[0], q[1]); jobs.splice(i--, 1); continue; }
+      if (!first) continue; j.t += dt; const near = here && Math.hypot(player.pos[0] - x, player.pos[1] - y, player.pos[2] - z) < 24;
+      if (puff && near) { const f = GW.blocks[W.get(x, y, z)].front, n = f === 0 ? [1, 0] : f === 1 ? [-1, 0] : f === 4 ? [0, 1] : [0, -1]; R.particle({ x: x + .5 + n[0] * .56 + rnd(.2, -.2) * Math.abs(n[1]), y: y + .35, z: z + .5 + n[1] * .56 + rnd(.2, -.2) * Math.abs(n[0]), vy: .8, life: .5, size: .07, r: 1, g: .55, b: .18, glow: 1 }); R.particle({ x: x + .5, y: y + 1.05, z: z + .5, vx: rnd(.2, -.2), vy: 1, vz: rnd(.2, -.2), life: 1.2, size: .12, r: .3, g: .27, b: .34 }); }
+      if (j.t < j.T || !near) continue; jobs.splice(i--, 1); Audio.sfx('pickup', { pitch: 1.4 });
+      if (game.state === 'menu' && UI.furnaceAt && ck(...UI.furnaceAt()) === k) game.giveItem(j.out[0], j.out[1]); else { const d = addDrop(x + .5, y + 1.1, z + .5, j.out[0], j.out[1]); d.vx *= .4; d.vz *= .4; }
+    }
+  }
+
   // Chests
   const ck = (x, y, z) => x + ',' + y + ',' + z;
   game.chestAt = (x, y, z) => {
@@ -487,8 +526,9 @@
 
   function secondary() {
     if (!mouse.r || useCd > 0 || game.state !== 'playing') return; useCd = .24;
-    if (useCreature() || useBlock()) { mouse.r = false; return; }
-    const h = Inv.held(), it = heldItem(); if (!it) return;
+    const h = Inv.held(), it = heldItem(), crouch = keys.has('KeyC') || keys.has('ControlLeft') || GW.Pad.keys.has('KeyC');
+    if (useCreature() || (!(crouch && it && it.block !== undefined) && useBlock())) { mouse.r = false; return; } // crouch to build against a door or chest
+    if (!it) return;
     if (it.food || it.heal) {
       if (player.food >= 99 && player.hp >= player.maxHp) return; useCd = .7;
       player.food = Math.min(100, player.food + (it.food || 0)); if (it.heal) player.heal(it.heal); Inv.consumeHeld(1); swing(); Audio.sfx('eat'); return;
@@ -515,19 +555,44 @@
     }
     if (it.block !== undefined && aim.block) place(it, h);
   }
+  const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
   function place(it) {
-    const h = aim.block; let x = h.x, y = h.y, z = h.z; const b = GW.blocks[it.block];
+    const h = aim.block; let x = h.x, y = h.y, z = h.z, id = it.block, mate = null; const b = GW.blocks[it.block], how = GW.place[it.key], e = player.eye();
+    const dir = (4 - Math.round(player.yaw / (Math.PI / 2)) % 4) % 4, hy = e[1] + lookDir()[1] * h.dist - h.y;
+    // A second slab on the first makes a whole block.
+    if (how && how.how === 'slab' && ((h.id === how.ids[0] && h.ny > 0) || (h.id === how.ids[1] && h.ny < 0))) {
+      if (GW.players.some((p) => x + 1 > p.pos[0] - HW && x < p.pos[0] + HW && z + 1 > p.pos[2] - HW && z < p.pos[2] + HW && y + 1 > p.pos[1] + .01 && y < p.pos[1] + 1.8)) return;
+      W.set(x, y, z, how.full); placedAt.set(ck(x, y, z), 1); Inv.consumeHeld(1); swing(); game.placeEffect(x, y, z, how.full); return;
+    }
     if (GW.blocks[h.id].kind !== 'cross') { x += h.nx; y += h.ny; z += h.nz; }
-    const cur = W.get(x, y, z), k = GW.blocks[cur].kind; if (cur && k === 'cube' || y < 1 || y > GW.H - 2) return;
+    const cur = W.get(x, y, z), k = GW.blocks[cur].kind; if (cur && (k === 'cube' || k === 'shape') || y < 1 || y > GW.H - 2) return;
     if (b.kind === 'cross' && !W.solid(x, y - 1, z)) return;
+    if (how) {
+      const free = (X, Y, Z) => { const q = W.get(X, Y, Z), t = GW.blocks[q].kind; return Y < GW.H - 1 && (!q || t === 'cross' || t === 'liquid'); };
+      if (how.how === 'turn') id = how.ids[dir];
+      else if (how.how === 'slab') id = how.ids[h.ny < 0 || (h.ny === 0 && hy > .5) ? 1 : 0];
+      else if (how.how === 'wall') {
+        if (GW.blocks[h.id].climb && h.id !== undefined && how.ids.includes(h.id)) id = h.id; // carry a ladder on upwards
+        else { if (h.ny || !GW.blocks[h.id].solid) { UI.toast('Ladders need a wall to lean on.'); return; } id = how.ids[DIRS.findIndex((q) => q[0] === -h.nx && q[1] === -h.nz)]; }
+        const w = DIRS[how.ids.indexOf(id)]; if (!w || !W.solid(x + w[0], y, z + w[1])) { UI.toast('Ladders need a wall to lean on.'); return; }
+      } else if (how.how === 'door') {
+        if (!W.solid(x, y - 1, z) || !free(x, y + 1, z)) { UI.toast('A door needs solid ground and two blocks of height.'); return; }
+        id = how.ids[dir]; mate = [x, y + 1, z, how.tops[dir]];
+      } else if (how.how === 'bed') {
+        const q = DIRS[dir], X = x + q[0], Z = z + q[1];
+        if (!free(X, y, Z) || !W.solid(x, y - 1, z) || !W.solid(X, y - 1, Z)) { UI.toast('A bed needs two clear blocks of floor.'); return; }
+        id = how.ids[dir]; mate = [X, y, Z, how.heads[dir]];
+      }
+    }
+    if (mate && [...GW.players.map((p) => [...p.pos, HW, 1.8]), ...GW.Creatures.list.filter((c) => !c.dead).map((c) => [c.x, c.y, c.z, c.hw, c.h])].some((p) => mate[0] + 1 > p[0] - p[3] && mate[0] < p[0] + p[3] && mate[2] + 1 > p[2] - p[3] && mate[2] < p[2] + p[3] && mate[1] + 1 > p[1] && mate[1] < p[1] + p[4])) return;
     if (b.solid) {
       for (const p of GW.players) if (x + 1 > p.pos[0] - HW && x < p.pos[0] + HW && z + 1 > p.pos[2] - HW && z < p.pos[2] + HW && y + 1 > p.pos[1] && y < p.pos[1] + 1.8) return;
       for (const c of GW.Creatures.list) if (!c.dead && x + 1 > c.x - c.hw && x < c.x + c.hw && z + 1 > c.z - c.hw && z < c.z + c.hw && y + 1 > c.y && y < c.y + c.h) return;
     }
-    W.set(x, y, z, it.block); placedAt.set(ck(x, y, z), 1); if (b.interact === 'chest') chests.set(ck(x, y, z), Array(18).fill(null));
-    Inv.consumeHeld(1); swing(); game.placeEffect(x, y, z, it.block);
+    W.set(x, y, z, id); placedAt.set(ck(x, y, z), 1); if (mate) { W.set(...mate); placedAt.set(ck(mate[0], mate[1], mate[2]), 1); } if (b.interact === 'furnace') hasFurnace = true; if (b.interact === 'chest') chests.set(ck(x, y, z), Array(18).fill(null));
+    Inv.consumeHeld(1); swing(); game.placeEffect(x, y, z, id);
   }
-  function pickBlock() { if (!aim.block) return; const k = GW.blocks[aim.block.id].key.toLowerCase(), i = Inv.slots.findIndex((s, j) => j < 9 && s && s.key === k); if (i >= 0) Inv.selected = i; }
+  function pickBlock() { if (!aim.block) return; const o = GW.blocks[aim.block.id], k = o.item || o.key.toLowerCase(), i = Inv.slots.findIndex((s, j) => j < 9 && s && s.key === k); if (i >= 0) Inv.selected = i; }
   function dropHeld(all) { const h = Inv.held(); if (!h) return; const n = all ? h.n : 1, d = lookDir(), e = player.eye(), key = h.key; Inv.consumeHeld(n); const o = addDrop(e[0], e[1] - .3, e[2], key, n, 1.6); o.vx = d[0] * 6; o.vy = d[1] * 6 + 2; o.vz = d[2] * 6; if (GW.Net) GW.Net.shareDrop(o); }
 
   // ---------------------------------------------------------------- pickups and projectiles
@@ -604,6 +669,13 @@
   function drawItem(base, key, light) { // base: world matrix whose unit box holds the item
     const it = GW.items[key]; if (!it) return;
     if (it.block !== undefined && GW.blocks[it.block].kind === 'cube') { M4.trs(m2, 0, 0, 0, 0, 0, 0, .62, .62, .62); M4.mul(m3, base, m2); R.blockBox(m3, it.block, light, GW.blocks[it.block].glow ? .35 : 0); return; }
+    if (it.block !== undefined && GW.blocks[it.block].kind === 'shape') {
+      const parts = it.icon || [[it.block, 0, 0, 0]], sc = (it.icon ? .36 : .62) / 8, my = Math.max(...parts.map((q) => q[2])) * 4 + 4, mz = Math.max(...parts.map((q) => q[3])) * 4 + 4;
+      for (const [id, ox, oy, oz] of parts) for (const q of GW.blocks[id].boxes) {
+        M4.trs(m2, ((q[0] + q[3]) / 2 + ox * 8 - 4) * sc, ((q[1] + q[4]) / 2 + oy * 8 - my) * sc, ((q[2] + q[5]) / 2 + oz * 8 - mz) * sc, 0, 0, 0, (q[3] - q[0]) * sc, (q[4] - q[1]) * sc, (q[5] - q[2]) * sc); M4.mul(m3, base, m2); R.blockBox(m3, id, light, 0, q[6]);
+      }
+      return;
+    }
     const em = GLOWY.test(key) ? .3 : 0;
     for (const p of itemModel(key)) { M4.trs(m2, p[0], p[1], 0, 0, 0, 0, p[2], 1 / 16, .075); M4.mul(m3, base, m2); R.box(m3, p[3], p[4], p[5], em, light, 0); }
   }
@@ -617,7 +689,7 @@
     const P = (x, y, z, sx, sy, sz, r, g, b, em) => { M4.trs(m2, x, y, z, 0, 0, 0, sx, sy, sz); M4.mul(m3, m1, m2); R.camToWorld(m3, m3); R.box(m3, r, g, b, em || 0, li, 0); };
     P(0, -.08, .22, .15, .15, .42, .15, .10, .30); P(0, -.08, .02, .165, .165, .05, .9, .55, .18, .15); P(0, -.075, -.05, .115, .115, .12, .62, .36, .24);
     if (key) {
-      const it = GW.items[key], block = it.block !== undefined && GW.blocks[it.block].kind === 'cube';
+      const it = GW.items[key], block = it.block !== undefined && GW.blocks[it.block].kind !== 'cross';
       if (block) M4.trs(m2, -.01, .11, -.13, .7, .12, 0, .34, .34, .34); else M4.trs(m2, -.02, .2, -.16, -1.25, 0, it.type === 'tool' || key.endsWith('_blade') ? .1 : 0, it.type === 'tool' || it.type === 'weapon' ? .66 : .36, it.type === 'tool' || it.type === 'weapon' ? .66 : .36, .5);
       const b = drawHand.b || (drawHand.b = M4.create()); M4.mul(b, m1, m2); R.camToWorld(b, b); drawItem(b, key, li);
     }
@@ -657,6 +729,14 @@
         const p = [h.x + .5, h.y + .5, h.z + .5], s = [t, t, t]; s[a] = 1; p[(a + 1) % 3] += s1 * q; p[(a + 2) % 3] += s2 * q; M4.trs(m1, ...p, 0, 0, 0, ...s); R.box(m1, .9 * g, .6 * g, .28 * g, .55, 1, 0);
       }
     }
+    if (h && game.state === 'playing' && !aim.foe && GW.blocks[h.id].kind === 'shape') {
+      const lo = [8, 8, 8], hi = [0, 0, 0], g = .75 + .25 * Math.sin(time.elapsed * 5), t = .018 + (mine ? .02 * mine.p : 0), o = [h.x, h.y, h.z];
+      for (const q of W.boxes(h.id, h.x, h.y, h.z)) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], q[i]); hi[i] = Math.max(hi[i], q[i + 3]); }
+      for (const s1 of [0, 1]) for (const s2 of [0, 1]) for (let a = 0; a < 3; a++) {
+        const p = [0, 0, 0], s = [t, t, t], b1 = (a + 1) % 3, b2 = (a + 2) % 3; s[a] = (hi[a] - lo[a]) / 8 + t; p[a] = o[a] + (lo[a] + hi[a]) / 16;
+        p[b1] = o[b1] + (s1 ? hi[b1] / 8 + .006 : lo[b1] / 8 - .006); p[b2] = o[b2] + (s2 ? hi[b2] / 8 + .006 : lo[b2] / 8 - .006); M4.trs(m1, ...p, 0, 0, 0, ...s); R.box(m1, .9 * g, .6 * g, .28 * g, .55, 1, 0);
+      }
+    }
     for (const p of GW.players) if (p !== player) drawAvatar(p, dt);
   }
 
@@ -668,7 +748,7 @@
     const h = c('heartshard'), co = c('ember_core') + c('frost_core') + c('bloom_core');
     if (h >= 3) return 'Carry the three Heartshards to the Eclipse Altar'; if (co) return 'Forge your elite core into a Heartshard at a workbench'; if (h) return `Find the next Heartshard (${h} of 3)`;
     if (!any(0)) { if (!c('log') && !c('planks') && !c('workbench') && !nearB) return 'Hold left mouse on a tree to gather wood'; if (!nearB && !c('workbench')) return 'Press E and craft a workbench'; return nearB ? 'Craft a wooden pick at the workbench' : 'Place your workbench'; }
-    if (!any(1)) return 'Mine stone and craft a stone pick'; if (!any(2)) return 'Find glinting sunbrass ore underground'; if (!c('arc_blade') && !c('plasma_caster')) return any(3) ? 'Seek strange signals beyond the wilds, or hunt the elites. Press M for the map' : 'Hunt the three elites. Press M for the map'; return 'Hunt the three elites. Press M for the map';
+    if (!any(1)) return 'Mine stone and craft a stone pick'; if (!hasFurnace && !any(2)) return c('furnace') ? 'Place your furnace and cook a meal' : 'Craft a furnace from 8 duskstone, so you can cook'; if (!any(2)) return 'Find glinting sunbrass ore underground'; if (!c('arc_blade') && !c('plasma_caster')) return any(3) ? 'Seek strange signals beyond the wilds, or hunt the elites. Press M for the map' : 'Hunt the three elites. Press M for the map'; return 'Hunt the three elites. Press M for the map';
   }
   let nearB = false;
   const SCIFI = new Set(['circuit_flats', 'skyfall_wreck', 'prism_wastes', 'the_shatter', 'lumen_mire']);
@@ -709,6 +789,7 @@
         saveT += dt; if (saveT > 25) { saveT = 0; save(); }
       }
     } else GW.Creatures.update(dt);
+    if (!waiting && ['playing', 'menu', 'dead'].includes(game.state)) cooking(dt); // keeps going while its own screen is open
     if (GW.Net) GW.Net.tick(dt);
   }
   // Lift the player clear of terrain that changed or was generated around a saved position.
@@ -719,7 +800,7 @@
     if (!locked && !freeLook && !GW.Pad.active) return 'Click to look around';
     if (aim.foe) { const c = aim.foe.creature, s = c.sp || {}; if (c.isEgg) return 'Right click to extract the egg'; if (c.captive) return s.name; if (c.tamed) return s.rideable ? 'Right click to ride' : 'Your companion'; if (s.tameable && !s.hostile) return h && h.key === 'honeyfruit' ? 'Right click to offer honeyfruit' : `${s.name} (tame with honeyfruit)`; return null; }
     const b = aim.block && GW.blocks[aim.block.id]; if (!b || !b.interact) return null;
-    return { craft: 'Right click to craft', chest: 'Right click to open', bed: 'Right click to rest', altar: 'Right click to offer Heartshards', shop: 'Right click to trade', door: 'Right click to open or close' }[b.interact] || null;
+    return { craft: 'Right click to craft', chest: 'Right click to open', bed: 'Right click to rest', altar: 'Right click to offer Heartshards', shop: 'Right click to trade', door: 'Right click to open or close', swing: 'Right click to open or close', furnace: 'Right click to cook' }[b.interact] || null;
   }
 
   let last = performance.now(), slowT = 0, qStep = 0, avg = 16, qWas = null, avgWas = 0;

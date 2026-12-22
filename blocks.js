@@ -727,6 +727,63 @@
   tile('rustbrush', 0, plant((p) => { for (let i = 0; i < 15; i++) { const x = p.range(12, 20), tx = p.range(2, 30), y = p.range(8, 22); p.stroke(x, 32, tx, y, 1.6, 0.6, '#5c2f38', p.pick(['#c87848', '#9a5a48', '#e0a060']), 1, 1.5); } for (const [x, y] of [[7, 12], [17, 8], [25, 14]]) p.blob(x, y, 1.6, 1.3, '#7cc0b0'); }));
   tile('prism_sprig', 0.9, plant((p) => { for (const [x, tx, ty, w, a, b] of [[12, 7, 14, 4, '#a48cff', '#e4dcff'], [20, 26, 12, 4, '#6cd8ff', '#e0faff'], [16, 16, 4, 5.4, '#ff8fd0', '#ffe8f6']]) { p.stroke(x, 32, tx, ty, w, 0.8, a, b); p.stroke(x - 0.8, 30, tx - 0.4, ty + 4, 1, 0.6, '#ffffff'); } }));
 
+  // Homestead: cooking, furniture and joinery ---------------------------
+  tile('furnace_front', 0.9, (p) => {
+    paintDeep(p); p.wrap = false;
+    for (let y = 9; y < 29; y++) for (let x = 5; x < 27; x++) {
+      const dx = (x - 15.5) / 10.5, dy = y < 18 ? (18 - y) / 9 : 0, d = dx * dx + dy * dy;
+      if (d > 1) continue;
+      const heat = (y - 9) / 20 + p.noise(x, y, 8) * 0.35 - Math.abs(dx) * 0.35;
+      p.px(x, y, d > 0.74 || y > 27 ? '#3a3450' : heat < 0.42 ? '#170f22' : ramp(['#6a1f2c', '#e0562a', '#ffb347', '#fff0b0'], (heat - 0.42) * 1.9));
+    }
+    for (const x of [10, 16, 22]) p.stroke(x, 19, x, 28, 1.3, 1.3, '#241c34');
+    p.stroke(4, 5, 28, 5, 2, 2, '#c98a3c', '#f4cb70');
+  });
+  tile('furnace_top', 0.3, (p) => { paintDeep(p); p.wrap = false; p.blob(16, 16, 9, 9, '#3a3450'); p.blob(16, 16, 7, 7, '#170f22'); p.blob(16, 17, 4, 3.4, '#b8402a'); p.blob(16, 17, 2, 1.7, '#ffb347'); });
+  const paintDoor = (p, upper) => {
+    p.fill((x, y) => ramp(['#8a4f4c', '#b9785c', '#d69a70'], (Math.floor(x / 8) % 2) * 0.3 + p.noise(x, y, 8, 2) * 0.5 + 0.1)); p.wrap = false;
+    for (let i = 0; i < 32; i++) { for (const e of [0, 1, 30, 31]) p.px(e, i, '#5d3348'); for (const e of upper ? [0, 1, 2] : [29, 30, 31]) p.px(i, e, '#5d3348'); for (const x of [8, 16, 24]) p.px(x, i, '#7a4450', 0.7); }
+  };
+  tile('door_upper', 0.2, (p) => {
+    paintDoor(p, true); p.blob(16, 14, 8.6, 8.6, '#5d3348'); p.blob(16, 14, 7, 7, '#ffd68a'); p.blob(16, 14, 5.4, 5.4, '#ffe9b4');
+    p.stroke(16, 6, 16, 22, 1.4, 1.4, '#5d3348'); p.stroke(8, 14, 24, 14, 1.4, 1.4, '#5d3348');
+  });
+  tile('door_lower', 0, (p) => {
+    paintDoor(p, false); p.stroke(3, 24, 29, 24, 3, 3, '#a8703a'); p.stroke(3, 23.5, 29, 23.5, 1, 1, '#f4cb70');
+    p.blob(26, 5, 2.6, 2.6, '#7a4a28'); p.blob(26, 4.6, 1.9, 1.9, '#f4cb70');
+  });
+  tile('trapdoor', 0, (p) => {
+    paintBoards(p); p.wrap = false;
+    for (let i = 0; i < 32; i++) for (const e of [0, 1, 2, 29, 30, 31]) { p.px(i, e, '#5d3348'); p.px(e, i, '#5d3348'); }
+    p.stroke(4, 4, 28, 28, 2.6, 2.6, '#7a4450'); p.stroke(28, 4, 4, 28, 2.6, 2.6, '#7a4450'); p.blob(16, 16, 4, 4, '#a8703a'); p.blob(16, 16, 2.4, 2.4, '#f4cb70');
+  });
+  tile('ladder', 0, (p) => {
+    p.clear(); p.wrap = false;
+    for (const x of [6, 26]) { p.stroke(x, -1, x, 33, 4.6, 4.6, '#7a4450'); p.stroke(x - 0.6, -1, x - 0.6, 33, 2.2, 2.2, '#c98668'); }
+    for (const y of [4, 12, 20, 28]) { p.stroke(4, y, 28, y, 3.6, 3.6, '#6a3a48'); p.stroke(4, y - 0.6, 28, y - 0.6, 1.8, 1.8, '#e0a67e'); }
+  });
+  tile('claybrick', 0, (p) => p.fill((x, y) => {
+    const row = Math.floor(y / 8), u = mod(x + (row % 2) * 8, 16), v = y % 8, id = row * 3 + Math.floor(mod(x + (row % 2) * 8, 32) / 16);
+    return v < 1.2 || u < 1.2 ? '#6c4a68' : ramp(['#a8586c', '#c47480', '#dd9a94'], (id * 0.37) % 1 * 0.5 + p.noise(x, y, 8) * 0.4 + (v < 2.4 ? 0.25 : 0));
+  }));
+  tile('bookshelf', 0, (p) => {
+    paintBoards(p); p.wrap = false;
+    for (const top of [3, 18]) {
+      for (let y = top; y < top + 12; y++) for (let x = 2; x < 30; x++) p.px(x, y, '#2c1a34');
+      let x = 2, i = top;
+      while (x < 29) { const w = 2 + (i * 7 + x) % 3, h = 8 + (i * 5 + x * 3) % 4, c = ['#4b9490', '#d9596c', '#e7b04c', '#7a5cc0', '#5fae74', '#c98ad0'][(x + i) % 6]; for (let a = 0; a < w && x + a < 30; a++) for (let y = top + 12 - h; y < top + 12; y++) p.px(x + a, y, a === w - 1 ? mix(asRGB(c), [20, 10, 40], 0.4) : y === top + 14 - h ? '#fff0c0' : c); x += w; i++; }
+    }
+  });
+  tile('quilt', 0, (p) => {
+    p.fill((x, y) => ((Math.floor(x / 8) + Math.floor(y / 8)) % 2 ? ramp(['#6b4bb0', '#8a68cc'], p.noise(x, y, 4)) : ramp(['#4d3990', '#6650ac'], p.noise(x, y, 4))));
+    for (let i = 0; i < 32; i += 8) for (let k = 0; k < 32; k += 3) { p.px(i, k, '#d9c4f4', 0.8); p.px(k, i, '#d9c4f4', 0.8); }
+    p.blob(16, 16, 4.6, 4.6, '#ffe08a'); p.blob(18, 15, 3.8, 3.8, '#5b439c');
+  });
+  tile('linen', 0, (p) => p.fill((x, y) => ramp(['#d8c6cc', '#efe2da', '#fbf3e6'], p.noise(x, y, 4) * 0.8 + ((x + y) % 4 ? 0.2 : 0))));
+  const paintRug = (p, a, b, c) => { p.fill((x, y) => { const d = Math.abs(x - 15.5) + Math.abs(y - 15.5), e = Math.min(x, y, 31 - x, 31 - y); return e < 1 ? c : e < 3 ? b : e < 4 ? c : Math.floor(d / 4) % 3 === 0 ? c : Math.floor(d / 4) % 2 ? a : b; }); };
+  tile('rug_jade', 0, (p) => paintRug(p, '#2f7f78', '#1f5a68', '#f0d090'));
+  tile('rug_ember', 0, (p) => paintRug(p, '#c4504a', '#83304c', '#ffc078'));
+
   let tileCache = null;
   GW.makeTiles = () => {
     if (!tileCache) tileCache = tileDefs.map((def, i) => { const p = new Painter(i + 3); def.paint(p); return p.toCanvas(); });
@@ -744,7 +801,8 @@
     B[key] = id;
     blocks.push({
       id, key, name, kind,
-      solid: kind === 'cube' && !o.passable, opaque: kind === 'cube' && !o.seeThrough,
+      solid: (kind === 'cube' || kind === 'shape') && !o.passable, opaque: kind === 'cube' && !o.seeThrough,
+      ...o.more,
       light: o.light || 0, hard: o.hard, tool: o.tool || null, tier: o.tier || 0,
       drop: o.drop === undefined ? [key.toLowerCase(), 1] : o.drop,
       ...(o.extra ? { extraDrop: o.extra } : {}),
@@ -761,11 +819,11 @@
   block('DIRT', 'Loam', { ...shovel, hard: 0.6, tiles: 'dirt', color: '#744a55', desc: 'Plum-dark soil. Good for a hurried wall.' });
   block('STONE', 'Duskstone', { ...pick, hard: 3.5, tier: 1, tiles: 'stone', color: '#7280a6', desc: 'Slate-blue rock, the bones of the hills.' });
   block('DEEPSTONE', 'Deepstone', { ...pick, hard: 5, tier: 1, tiles: 'deepstone', color: '#363263', desc: 'Heavy indigo rock from far below.' });
-  block('SAND', 'Pale Sand', { ...shovel, hard: 0.55, sound: 'sand', tiles: 'sand', color: '#ecd6b2', desc: 'Fine sand. Melts into glass with coalroot.' });
+  block('SAND', 'Pale Sand', { ...shovel, hard: 0.55, sound: 'sand', tiles: 'sand', color: '#ecd6b2', desc: 'Fine sand. A furnace melts it into glass.' });
   block('EMBERSAND', 'Embersand', { ...shovel, hard: 0.55, sound: 'sand', tiles: 'embersand', color: '#df8750', desc: 'Still warm from an older sun.' });
   block('SNOW', 'Hushsnow', { ...shovel, hard: 0.5, sound: 'sand', tiles: ['snow', 'snow_side', 'stone'], color: '#e2eafb', desc: 'Snow so soft it swallows footsteps.' });
   block('ICE', 'Singing Ice', { ...pick, hard: 1.6, sound: 'glass', tiles: 'ice', color: '#86d3ec', desc: 'It hums if you put an ear to it.' });
-  block('CLAY', 'Lilac Clay', { ...shovel, hard: 0.7, tiles: 'clay', color: '#a992c2', desc: 'Smooth lakebed clay.' });
+  block('CLAY', 'Lilac Clay', { ...shovel, hard: 0.7, tiles: 'clay', color: '#a992c2', desc: 'Smooth lakebed clay. Fires into brick in a furnace.' });
   block('WATER', 'Water', { kind: 'liquid', hard: NEVER, drop: null, tiles: 'water', color: '#259db0' });
   block('MAGMA', 'Magma', { kind: 'liquid', hard: NEVER, drop: null, light: 15, glow: 1, tiles: 'magma', color: '#ee5a24' });
   block('LOG', 'Duskwood Log', { ...axe, hard: 1.2, tiles: ['log_top', 'log', 'log_top'], color: '#6f4658', desc: 'Sturdy violet-barked timber.' });
@@ -858,6 +916,72 @@
   block('RUSTBRUSH', 'Rustbrush', { ...cross, tiles: 'rustbrush', color: '#c87848', desc: 'Dry, wiry and very stubborn.' });
   block('PRISM_SPRIG', 'Prism Sprig', { ...cross, light: 5, glow: 0.8, sound: 'glass', tiles: 'prism_sprig', color: '#ff8fd0', desc: 'A crystal pretending to be a flower.' });
 
+  // Homestead pieces. Shapes are boxes in eighths of a block: x0,y0,z0,x1,y1,z1 and optionally their own [top, side, bottom] tiles.
+  // Every facing piece is drawn for direction 0 (-z) and turned from there: 1 is +x, 2 is +z, 3 is -x.
+  const FACE_OF = [5, 0, 4, 1], first = blocks.length;
+  const spin = (list, d) => list.map(([a, b, c, e, f, g, t]) => { for (let i = 0; i < d; i++) [a, c, e, g] = [8 - g, a, 8 - c, e]; return [a, b, c, e, f, g, t]; });
+  const tri = (t, s = t, u = t) => [T[t], T[s], T[u]];
+  const PLACE = GW.place = {}; // item key -> how it is set down
+  const shape = (key, name, o, boxes, more = {}) => block(key, name, { ...o, kind: 'shape', more: { boxes, variant: true, ...more } });
+  /** Four turned copies of one shape; returns their ids. */
+  const turned = (key, name, o, boxes, more = () => ({})) => [0, 1, 2, 3].map((d) => { shape(`${key}_${d}`, name, o, spin(boxes, d), { rot: d, ...more(d) }); return blocks.length - 1; });
+  const goods = []; // items made from these blocks, added below
+  const good = (key, name, id, place, desc, color, icon) => { PLACE[key] = place; goods.push([key, name, id, desc, color, icon]); };
+
+  const oven = [0, 1, 2, 3].map((d) => { block(`FURNACE_${d}`, 'Furnace', { ...pick, hard: 3.5, tier: 1, light: 7, glow: 0.4, interact: 'furnace', drop: ['furnace', 1], tiles: ['furnace_top', 'deepstone', 'deepstone'], color: '#e0562a', more: { variant: true, front: FACE_OF[(d + 2) % 4], frontTile: T.furnace_front } }); return blocks.length - 1; });
+  good('furnace', 'Furnace', oven[0], { how: 'turn', ids: oven }, 'Cooks food and fires clay and glass. It always keeps an ember.', '#e0562a');
+
+  const WOOD = tri('planks'), LINEN = tri('linen'), bedO = { hard: 0.5, sound: 'wood', interact: 'bed', drop: ['bedroll', 1], tiles: ['quilt', 'bed_side', 'planks'], color: '#6b4bb0' };
+  const bedAt = blocks.length, STEP = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  const foot = turned('BED_FOOT', 'Bed', bedO, [[0, 1, 0, 8, 4, 7], [0, 0, 7, 8, 5, 8, WOOD]], (d) => ({ pair: [STEP[d][0], 0, STEP[d][1], bedAt + 4 + d] }));
+  const head = turned('BED_HEAD', 'Bed', bedO, [[0, 1, 1, 8, 4, 8], [0, 0, 0, 8, 7, 1, WOOD], [1, 4, 1, 7, 5, 4, LINEN]], (d) => ({ pair: [-STEP[d][0], 0, -STEP[d][1], bedAt + d] }));
+  PLACE.bedroll = { how: 'bed', ids: foot, heads: head };
+
+  // Doors: each half in each direction, shut then open.
+  const doorAt = blocks.length, doorO = { ...axe, hard: 1.2, interact: 'swing', drop: ['door', 1], color: '#b9785c' };
+  for (const [half, tile, up] of [['LOWER', 'door_lower', 1], ['UPPER', 'door_upper', -1]]) for (const open of [0, 1]) {
+    turned(`DOOR_${half}_${open ? 'OPEN' : 'SHUT'}`, 'Duskwood Door', { ...doorO, passable: !!open, tiles: ['planks', tile, 'planks'] }, open ? [[0, 0, 0, 1, 8, 8]] : [[0, 0, 7, 8, 8, 8]],
+      (d) => { const me = doorAt + (up > 0 ? 0 : 8) + open * 4 + d; return { swing: me + (open ? -4 : 4), pair: [0, up, 0, me + up * 8] }; });
+  }
+  good('door', 'Duskwood Door', doorAt, { how: 'door', ids: [0, 1, 2, 3].map((d) => doorAt + d), tops: [0, 1, 2, 3].map((d) => doorAt + 8 + d) }, 'Two blocks tall. Keeps the night outside.', '#b9785c', [[doorAt, 0, 0, 0], [doorAt + 8, 0, 1, 0]]);
+
+  const trapAt = blocks.length, trapO = { ...axe, hard: 1, interact: 'swing', drop: ['trapdoor', 1], tiles: 'trapdoor', color: '#b9785c' };
+  const trap = turned('TRAPDOOR_SHUT', 'Trapdoor', trapO, [[0, 7, 0, 8, 8, 8]], (d) => ({ swing: trapAt + 4 + d }));
+  turned('TRAPDOOR_OPEN', 'Trapdoor', { ...trapO, passable: true }, [[0, 0, 0, 8, 8, 1]], (d) => ({ swing: trapAt + d, climb: true }));
+  good('trapdoor', 'Trapdoor', trap[0], { how: 'turn', ids: trap }, 'A hatch for floors, lofts and ladder shafts.', '#b9785c');
+
+  const gateAt = blocks.length, gateO = { ...axe, hard: 1.1, interact: 'swing', drop: ['fence_gate', 1], tiles: 'planks', color: '#c98668' };
+  const posts = [[0, 0, 3, 1, 8, 5], [7, 0, 3, 8, 8, 5]];
+  for (const open of [0, 1]) for (const d of [0, 1]) shape(`GATE_${open ? 'OPEN' : 'SHUT'}_${d}`, 'Fence Gate', { ...gateO, passable: !!open }, spin(open ? [...posts, [0, 1, 5, 1, 3, 8], [0, 5, 5, 1, 7, 8], [7, 1, 5, 8, 3, 8], [7, 5, 5, 8, 7, 8]] : [...posts, [1, 1, 3, 7, 3, 5], [1, 5, 3, 7, 7, 5], [3, 3, 3, 5, 5, 5]], d), { swing: gateAt + (1 - open) * 2 + d, link: 'fence', tall: !open });
+  good('fence_gate', 'Fence Gate', gateAt, { how: 'turn', ids: [gateAt, gateAt + 1, gateAt, gateAt + 1] }, 'Lets you through and keeps the puffalo in.', '#c98668');
+
+  const rungs = turned('LADDER', 'Ladder', { ...axe, hard: 0.5, passable: true, drop: ['ladder', 1], tiles: 'ladder', color: '#c98668' }, [[0, 0, 0, 8, 8, 1]], () => ({ climb: true, ghost: true }));
+  good('ladder', 'Ladder', rungs[0], { how: 'wall', ids: rungs }, 'Hold forward or jump to climb. Crouch to hang on.', '#c98668');
+
+  // Pieces that reach out to their neighbours: one form for each of the sixteen ways to join (bits: -z, +x, +z, -x).
+  const joined = (post, arms, alone) => Array.from({ length: 16 }, (_, m) => (m || !alone ? [post, ...[0, 1, 2, 3].flatMap((d) => (m >> d & 1 ? spin(arms, d) : []))] : alone));
+  const link = (key, name, o, group, forms, tall) => { shape(key.toUpperCase(), name, { ...o, drop: [key, 1] }, forms[0], { forms, link: group, tall }); return blocks.length - 1; };
+  good('fence', 'Duskwood Fence', link('fence', 'Duskwood Fence', { ...axe, hard: 1.1, tiles: 'planks' }, 'fence', joined([3, 0, 3, 5, 8, 5], [[3, 1, 0, 5, 3, 3], [3, 5, 0, 5, 7, 3]]), true), { how: 'plain' }, 'Too tall to hop. Joins up by itself.', '#c98668');
+  good('stone_wall', 'Fitted Stone Wall', link('stone_wall', 'Fitted Stone Wall', { ...pick, hard: 3.5, tier: 1, tiles: 'stonebrick' }, 'wall', joined([2, 0, 2, 6, 8, 6], [[2, 0, 0, 6, 6, 2]]), true), { how: 'plain' }, 'A low wall for gardens and ramparts.', '#8795b6');
+  good('glass_pane', 'Glass Pane', link('glass_pane', 'Glass Pane', { hard: 0.3, sound: 'glass', tiles: 'glass' }, 'pane', joined([3, 0, 3, 5, 8, 5], [[3, 0, 0, 5, 8, 3]], [[0, 0, 3, 8, 8, 5]])), { how: 'plain' }, 'A slim window that joins its neighbours.', '#d8fbff');
+
+  block('CLAYBRICK', 'Clay Brick', { ...pick, hard: 3.4, tier: 1, tiles: 'claybrick', color: '#c47480', desc: 'Lakebed clay, fired hard in a furnace.' });
+  block('BOOKSHELF', 'Bookshelf', { ...axe, hard: 1.2, tiles: ['planks', 'bookshelf', 'planks'], color: '#b9785c', desc: 'Most of the stories are about the sun.' });
+  for (const [mat, name, o] of [['planks', 'Duskwood', { ...axe, hard: 1 }], ['stonebrick', 'Fitted Stone', { ...pick, hard: 3.5, tier: 1 }], ['claybrick', 'Clay Brick', { ...pick, hard: 3, tier: 1 }]]) {
+    const c = blocks[B[mat.toUpperCase()]].color, K = mat.toUpperCase(), base = blocks.length;
+    shape(`${K}_SLAB`, `${name} Slab`, { ...o, drop: [`${mat}_slab`, 1], tiles: mat }, [[0, 0, 0, 8, 4, 8]], { dense: true });
+    shape(`${K}_SLAB_TOP`, `${name} Slab`, { ...o, drop: [`${mat}_slab`, 1], tiles: mat }, [[0, 4, 0, 8, 8, 8]], { dense: true });
+    good(`${mat}_slab`, `${name} Slab`, base, { how: 'slab', ids: [base, base + 1], full: B[K] }, 'Half a block. Two of them make a whole one.', c);
+    const st = turned(`${K}_STAIRS`, `${name} Stairs`, { ...o, drop: [`${mat}_stairs`, 1], tiles: mat }, [[0, 0, 0, 8, 4, 8], [0, 4, 0, 8, 8, 4]], () => ({ dense: true }));
+    good(`${mat}_stairs`, `${name} Stairs`, st[0], { how: 'turn', ids: st }, 'Walk straight up. No jumping needed.', c);
+  }
+  shape('TABLE', 'Table', { ...axe, hard: 1, drop: ['table', 1], tiles: 'planks' }, [[0, 7, 0, 8, 8, 8], [3, 1, 3, 5, 7, 5], [2, 0, 2, 6, 1, 6]]);
+  good('table', 'Table', blocks.length - 1, { how: 'plain' }, 'Every house needs one.', '#c98668');
+  const seat = turned('CHAIR', 'Chair', { ...axe, hard: 0.8, drop: ['chair', 1], tiles: 'planks' }, [[1, 3, 1, 7, 4, 7, tri('quilt', 'planks')], [1, 4, 1, 7, 8, 2], [1, 0, 1, 2, 3, 2], [6, 0, 1, 7, 3, 2], [1, 0, 6, 2, 3, 7], [6, 0, 6, 7, 3, 7]]);
+  good('chair', 'Chair', seat[0], { how: 'turn', ids: seat }, 'Rest your boots.', '#c98668');
+  for (const [k, n, c] of [['rug_jade', 'Jade Rug', '#2f7f78'], ['rug_ember', 'Ember Rug', '#c4504a']]) { shape(k.toUpperCase(), n, { hard: 0.3, sound: 'leaf', passable: true, drop: [k, 1], tiles: k }, [[0, 0, 0, 8, 1, 8]], { ghost: true }); good(k, n, blocks.length - 1, { how: 'plain' }, 'Soft underfoot.', c); }
+  for (let i = first; i < blocks.length; i++) if (blocks[i].drop) blocks[i].item = blocks[i].drop[0];
+
   // ---------------------------------------------------------------- items
   const items = GW.items = {};
   const item = (key, name, type, color, desc, extra = {}) => { items[key] = { key, name, desc, type, stack: 64, color, ...extra }; };
@@ -865,7 +989,10 @@
   const noItem = new Set(['AIR', 'WATER', 'MAGMA', 'ALTAR', 'BEDROCK', 'SUNBRASS_ORE', 'VOIDGLASS_ORE', 'COALROOT_ORE',
     'SHOP_COUNTER', 'GLASS_DOOR', 'GLASS_DOOR_OPEN', 'HALL_GLASS', 'HALL_FLOOR', 'HALL_WALL',
     'DATA_PANEL', 'REACTOR', 'PRISM_CRYSTAL', 'VOID_STRAND', 'POD_BULB', 'BUBBLE']);
-  for (const b of blocks) if (!noItem.has(b.key)) item(b.key.toLowerCase(), b.name, 'block', b.color, b.desc, { block: b.id });
+  for (const b of blocks) if (!noItem.has(b.key) && !b.variant) item(b.key.toLowerCase(), b.name, 'block', b.color, b.desc, { block: b.id });
+
+  for (const [key, name, id, desc, color, icon] of goods) item(key, name, 'block', color, desc, { block: id, ...(icon ? { icon } : {}) });
+  Object.assign(items.bedroll, { name: 'Bed', desc: 'Two blocks long. Sleep through the night and wake here if you fall.', block: foot[0], icon: [[foot[0], 0, 0, 1], [head[0], 0, 0, 0]] });
 
   item('stick', 'Stick', 'material', '#b97161', 'The start of every tool.');
   item('coalroot', 'Coalroot', 'material', '#5a3c50', 'A smouldering root. Fuels lanterns and cooking.');
@@ -883,9 +1010,11 @@
   item('bloom_core', 'Bloom Core', 'material', '#f46ab4', 'Cut from the Thornqueen. Shape it at a workbench.', { stack: 8 });
   item('heartshard', 'Heartshard', 'special', '#ffcf5c', 'A piece of the sun. The Eclipse Altar needs three.', { stack: 8 });
   item('berry', 'Tartberry', 'food', '#ef4680', 'A small sweet-sour bite.', { food: 8, heal: 2 });
-  item('raw_meat', 'Raw Meat', 'food', '#e4707c', 'Edible in an emergency. Better roasted.', { food: 9, heal: 0 });
+  item('raw_meat', 'Raw Meat', 'food', '#e4707c', 'Edible in an emergency. Better roasted in a furnace.', { food: 9, heal: 0 });
   item('roast_meat', 'Roast Meat', 'food', '#c8743c', 'Crackling and hot. A proper meal.', { food: 34, heal: 12 });
   item('glow_stew', 'Glow Stew', 'food', '#54e4cc', 'Warms you from the inside, visibly.', { food: 45, heal: 32, stack: 16 });
+  item('baked_mushroom', 'Baked Glowshroom', 'food', '#e8b060', 'Crisp outside, glowing inside.', { food: 20, heal: 8 });
+  item('berry_tart', 'Tartberry Tart', 'food', '#e0507c', 'Worth crossing a biome for.', { food: 40, heal: 24, stack: 16 });
   item('honeyfruit', 'Honeyfruit', 'food', '#ffb84c', 'Wild creatures cannot resist it. Offer one to make a friend.', { food: 18, heal: 14 });
 
   const TIERS = [ // key, name, tier, speed, blade damage, colour, material
@@ -959,7 +1088,7 @@
     log: 4, coralwood: 4, frostlog: 4, charlog: 5, glowcap_stem: 4, glowcap: 2, rosecap: 3, glass: 3, lantern: 2, workbench: 4, chest: 6, bedroll: 8, hearth_totem: 34,
     crystal: 30, crystal_brick: 4, skystone: 2, runestone: 12, ruinstone: 2, emberbloom: 3, frostbell: 3, glowshroom: 2, bluebell: 2, coralfan: 2,
     coalroot: 3, sunbrass: 10, voidglass: 32, crystal_shard: 8, hide: 6, feather: 5, silk: 9, venom: 9, gloam_essence: 14, chitin: 11,
-    berry: 1, raw_meat: 4, roast_meat: 6, glow_stew: 8, honeyfruit: 3,
+    baked_mushroom: 3, berry_tart: 7, claybrick: 1, bookshelf: 5, berry: 1, raw_meat: 4, roast_meat: 6, glow_stew: 8, honeyfruit: 3,
     stone_pick: 4, stone_axe: 4, stone_shovel: 2, stone_blade: 3, wood_pick: 3, wood_axe: 3, wood_shovel: 2, wood_blade: 2,
     sunbrass_pick: 30, sunbrass_axe: 30, sunbrass_shovel: 11, sunbrass_blade: 20, voidglass_pick: 100, voidglass_axe: 100, voidglass_shovel: 70, voidglass_blade: 100,
     sunbow: 48, light_bolt: 1, glider: 40, grapple: 62, emberbomb: 3, sunbrass_armor: 95, voidglass_armor: 310,
@@ -973,6 +1102,7 @@
   const recipes = GW.recipes = [];
   const hand = (out, n, ...ins) => recipes.push({ out: [out, n], in: ins, bench: false });
   const bench = (out, n, ...ins) => recipes.push({ out: [out, n], in: ins, bench: true });
+  const fire = (out, n, secs, ...ins) => recipes.push({ out: [out, n], in: ins, bench: false, furnace: true, secs });
   for (const log of ['log', 'glowcap_stem', 'coralwood', 'frostlog', 'charlog', 'tube_plant', 'blossom_log', 'palm_log']) hand('planks', 4, [log, 1]);
   hand('stick', 4, ['planks', 2]);
   hand('workbench', 1, ['planks', 4]);
@@ -989,9 +1119,28 @@
   bench('chest', 1, ['planks', 6]);
   bench('bedroll', 1, ['hide', 2], ['planks', 3]);
   bench('bedroll', 1, ['fern', 6], ['planks', 3]);
-  bench('roast_meat', 2, ['raw_meat', 2], ['coalroot', 1]);
-  bench('roast_meat', 1, ['raw_meat', 1], ['stick', 2]);
-  bench('glow_stew', 1, ['glowshroom', 2], ['berry', 2]);
+  bench('furnace', 1, ['stone', 8]);
+  // All cooking and firing happens in a furnace. The last ingredient is the fuel.
+  fire('roast_meat', 3, 8, ['raw_meat', 3], ['coalroot', 1]);
+  fire('roast_meat', 1, 4, ['raw_meat', 1], ['stick', 2]);
+  fire('baked_mushroom', 2, 4, ['glowshroom', 2], ['stick', 2]);
+  fire('glow_stew', 1, 6, ['glowshroom', 2], ['berry', 2], ['stick', 2]);
+  fire('berry_tart', 1, 7, ['berry', 5], ['wispgrass', 2], ['stick', 2]);
+  fire('claybrick', 4, 6, ['clay', 4], ['coalroot', 1]);
+  // Joinery
+  bench('door', 1, ['planks', 6]);
+  bench('trapdoor', 2, ['planks', 4]);
+  bench('ladder', 4, ['stick', 7]);
+  bench('fence', 3, ['planks', 2], ['stick', 2]);
+  bench('fence_gate', 1, ['planks', 2], ['stick', 4]);
+  bench('stone_wall', 6, ['stonebrick', 6]);
+  for (const m of ['planks', 'stonebrick', 'claybrick']) { bench(`${m}_stairs`, 6, [m, 6]); bench(`${m}_slab`, 6, [m, 3]); }
+  bench('glass_pane', 8, ['glass', 4]);
+  bench('table', 1, ['planks', 3], ['stick', 2]);
+  bench('chair', 1, ['planks', 2], ['stick', 2]);
+  bench('bookshelf', 1, ['planks', 6], ['hide', 1]);
+  bench('rug_jade', 2, ['fern', 3]);
+  bench('rug_ember', 2, ['hide', 1], ['emberbloom', 1]);
   bench('hearth_totem', 1, ['stonebrick', 4], ['sunbrass', 2], ['coalroot', 2]);
   bench('sunbow', 1, ['sunbrass', 3], ['stick', 3], ['silk', 2]);
   bench('light_bolt', 12, ['crystal_shard', 1], ['stick', 1]);
@@ -1016,7 +1165,7 @@
   bench('jetpack', 1, ['glider', 1], ['circuit_chip', 5], ['void_silk', 5], ['lumen_gel', 3]);
   bench('nano_armor', 1, ['voidglass_armor', 1], ['circuit_chip', 6], ['void_silk', 6], ['prism_dust', 4]);
   bench('stonebrick', 4, ['stone', 4]);
-  bench('glass', 2, ['sand', 2], ['coalroot', 1]);
+  fire('glass', 4, 6, ['sand', 4], ['coalroot', 1]);
   bench('crystal', 1, ['crystal_shard', 4]);
   bench('crystal_brick', 4, ['crystal_shard', 2], ['stone', 2]);
   bench('runestone', 1, ['ruinstone', 1], ['crystal_shard', 1]);
@@ -1115,6 +1264,8 @@
     raw_meat(k) { k.line('M31 31L41 41', INK, 9).line('M31 31L41 41', '#fff0dc', 5.4); k.shape('M9 14Q18 3 31 10Q42 20 34 32Q24 40 13 31Q4 24 9 14Z', [8, 8, 36, 36, '#ffa4a0', '#e05c70', '#9c2c54']); k.fill('M13 17Q19 9 27 14Q31 21 25 26Q17 27 13 17Z', '#ffd0c4').line('M15 28Q24 34 32 26', '#ffc8bc', 1.8); },
     roast_meat(k) { k.line('M14 7Q11 4 14 1M23 5Q20 2 23 0', '#ffffff99', 1.6); k.line('M31 31L41 41', INK, 9).line('M31 31L41 41', '#fff0dc', 5.4); k.shape('M9 16Q18 6 31 12Q42 21 34 33Q24 41 13 33Q4 26 9 16Z', [8, 10, 36, 38, '#f4b45c', '#b8602c', '#6a2c30']); k.line('M14 19L25 30M20 15L31 26M12 26L19 33', '#6a2c30', 2.2).line('M13 17Q19 11 26 13', '#ffe0a0', 2.2); },
     glow_stew(k) { k.glow(24, 20, 20, '#40f0d0'); k.shape('M5 21H43Q42 37 31 41H17Q6 37 5 21Z', [6, 22, 42, 40, '#a86cb8', '#6a408c', '#38245c']); k.shape('M5 21Q24 12 43 21Q24 30 5 21Z', [8, 16, 40, 26, '#c8fff0', '#34c8b8'], 1.8); k.dot(18, 20, 3, '#ff80a8').dot(29, 22, 2.4, '#ffffff').dot(25, 18, 2, '#118a98').line('M16 10Q13 6 17 2M29 10Q26 6 30 2', '#b8fff0', 2).line('M12 31Q24 36 36 31', '#c898dc', 1.6); },
+    baked_mushroom(k) { k.glow(24, 24, 20, '#ffb040'); k.shape('M18 24H30L33 42H15Z', [14, 24, 34, 42, '#fff0d0', '#d8a878']); k.shape('M6 25Q8 7 24 7Q40 7 42 25Q24 31 6 25Z', [8, 8, 40, 30, '#ffd890', '#d8843c', '#8c4430']); k.dot(17, 17, 3, '#7ff0d8').dot(29, 14, 2.4, '#7ff0d8').dot(33, 21, 2, '#7ff0d8'); },
+    berry_tart(k) { k.shape('M5 24H43L37 40H11Z', [6, 24, 42, 40, '#f4c880', '#c07a44']); k.shape('M4 24Q24 8 44 24Q24 33 4 24Z', [6, 12, 42, 30, '#ff7ca4', '#b02458'], 2); k.line('M12 22L33 27M20 17L39 23M36 18L14 27M28 15L8 23', '#ffdc98', 2.4).dot(24, 14, 3.4, '#ff86ac', true); },
     honeyfruit(k) { k.glow(24, 26, 21, '#ffb030'); k.shape('M24 12Q41 10 40 27Q37 42 24 43Q11 42 8 27Q7 10 24 12Z', [10, 12, 38, 42, '#fff09c', '#ffb23c', '#d8602c']); k.shape('M23 13Q22 5 33 4Q34 11 25 14Z', '#48b88a', 1.8); k.fill('M12 23Q18 18 24 23T36 22L37 18Q30 10 24 14Q14 10 11 18Z', '#fff6c8bb').dot(17, 32, 2, '#fff6c8').dot(28, 35, 1.6, '#fff6c8').dot(31, 28, 1.5, '#fff6c8'); },
     sunbow(k) { k.glow(25, 23, 22, '#ffc848'); k.line('M11 7L40 37', '#fff8d0', 1.6); k.shape('M8 5Q33 1 43 40L38 41Q37 27 29 19Q21 11 7 10Z', edge('sunbrass')); k.shape('M27 13L36 21L31 26L23 18Z', '#3f8f8c', 1.8).dot(30, 19, 2.4, '#fff4b0').spark(10, 8, 5).spark(39, 39, 5); },
     light_bolt(k) { k.glow(32, 16, 16, '#fff070'); k.line('M9 39L31 17', INK, 5.6).line('M9 39L31 17', '#f8d470', 2.8); k.shape('M42 5L38 21L31 23L25 17L27 10Z', [26, 6, 40, 22, '#ffffff', '#ffe868', '#f09c38'], 2); k.shape('M6 33L14 31L17 34L15 42L11 38Z', '#7cd8e4', 1.7); },
@@ -1188,9 +1339,32 @@
       ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = shade; ctx.fillRect(0, 0, TS, TS); ctx.globalCompositeOperation = 'source-over';
     };
     const w = 20 / TS, h = 10 / TS, v = 23 / TS;
-    face(b.tiles[1], [w, h, 0, v, 4, 13], 'rgba(28,18,70,.16)');
+    face(b.front === 4 ? b.frontTile : b.tiles[1], [w, h, 0, v, 4, 13], 'rgba(28,18,70,.16)');
     face(b.tiles[1], [w, -h, 0, v, 24, 23], 'rgba(20,10,60,.4)');
     face(b.tiles[0], [w, h, -w, h, 24, 3], 'rgba(255,250,220,.1)');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  /** Shaped blocks: every box drawn in the same three-quarter view, back to front, scaled to fit. */
+  function drawShapeIcon(ctx, parts) {
+    const tiles = GW.makeTiles(), list = [];
+    for (const [id, ox, oy, oz] of parts) for (const q of blocks[id].boxes) list.push({ q: q.map((v, i) => (i < 6 ? v + [ox, oy, oz][i % 3] * 8 : v)), o: [ox * 8, oy * 8, oz * 8], t: q[6] || blocks[id].tiles });
+    const px = (x, z) => (x - z) * 2.5, py = (x, y, z) => (x + z) * 1.25 - y * 2.9;
+    let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+    for (const { q } of list) for (const x of [q[0], q[3]]) for (const y of [q[1], q[4]]) for (const z of [q[2], q[5]]) { a = Math.min(a, px(x, z)); c = Math.max(c, px(x, z)); b = Math.min(b, py(x, y, z)); d = Math.max(d, py(x, y, z)); }
+    const s = Math.min(44 / (c - a), 44 / (d - b), 1.25), X = 24 - (a + c) / 2 * s, Y = 24 - (b + d) / 2 * s;
+    ctx.imageSmoothingEnabled = false;
+    list.sort((m, n) => m.q[0] + m.q[1] + m.q[2] + m.q[3] + m.q[4] + m.q[5] - (n.q[0] + n.q[1] + n.q[2] + n.q[3] + n.q[4] + n.q[5]));
+    const face = (t, u, v, du, dv, at, ux, uy, vx, vy, shade) => { // one eighth of a block is four pixels of tile
+      ctx.setTransform(ux * s, uy * s, vx * s, vy * s, X + px(at[0], at[2]) * s, Y + py(...at) * s);
+      ctx.drawImage(tiles[t], u * 4, v * 4, du * 4, dv * 4, 0, 0, du, dv);
+      ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = shade; ctx.fillRect(0, 0, du, dv); ctx.globalCompositeOperation = 'source-over';
+    };
+    for (const { q: [x0, y0, z0, x1, y1, z1], o, t } of list) {
+      face(t[1], x0 - o[0], 8 - (y1 - o[1]), x1 - x0, y1 - y0, [x0, y1, z1], 2.5, 1.25, 0, 2.9, 'rgba(28,18,70,.16)');
+      face(t[1], 8 - (z1 - o[2]), 8 - (y1 - o[1]), z1 - z0, y1 - y0, [x1, y1, z1], 2.5, -1.25, 0, 2.9, 'rgba(20,10,60,.4)');
+      face(t[0], x0 - o[0], z0 - o[2], x1 - x0, z1 - z0, [x0, y1, z0], 2.5, 1.25, -2.5, 1.25, 'rgba(255,250,220,.1)');
+    }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
 
@@ -1201,7 +1375,8 @@
     cv = document.createElement('canvas');
     cv.width = cv.height = 48;
     const ctx = cv.getContext('2d'), it = items[key];
-    if (it && it.type === 'block') drawBlockIcon(ctx, blocks[it.block]);
+    if (it && it.type === 'block' && blocks[it.block].kind === 'shape') drawShapeIcon(ctx, it.icon || [[it.block, 0, 0, 0]]);
+    else if (it && it.type === 'block') drawBlockIcon(ctx, blocks[it.block]);
     else {
       const k = kit(ctx), m = /^(wood|stone|sunbrass|voidglass)_(pick|axe|shovel|blade)$/.exec(key);
       if (m) TOOL_ART[m[2]](k, m[1]);

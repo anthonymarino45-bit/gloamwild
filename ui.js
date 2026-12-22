@@ -104,7 +104,7 @@
     },
 
     canCraft(recipe, atBench) {
-      if (!recipe || !Array.isArray(recipe.in) || (recipe.bench && !atBench)) return false;
+      if (!recipe || !Array.isArray(recipe.in) || (recipe.bench && atBench !== true) || (recipe.furnace && atBench !== 'furnace')) return false;
       const needs = totals(recipe);
       for (const key in needs) if (this.count(key) < needs[key]) return false;
       return true;
@@ -747,7 +747,7 @@
   // ----- first-time tips: each is shown once ever, one at a time
   const LESSON_KEY = 'gloamwild.lessons';
   const LESSONS = {
-    night: ['Night is falling', () => 'Monsters rise in the dark. Stay by lanterns or a hearth totem, or sleep in a bedroll.'],
+    night: ['Night is falling', () => 'Monsters rise in the dark. Stay by lanterns or a hearth totem, or sleep in a bed.'],
     eggs: ['An egg!', () => `${useButton()} it to extract the egg, then place it anywhere to hatch a new creature.`],
     taming: ['A gentle creature', () => `Hold a Honeyfruit and ${useButton().toLowerCase()} to befriend it. Craft one from berries and a glowshroom.`],
     gliding: ['You have a glider', () => `Leap from somewhere high and hold ${padMode ? 'A' : 'Space'} to ride the air down.`],
@@ -1125,7 +1125,7 @@
       !padMode && [h('h3', { text: 'Controller' }), padHelp()],
       h('h3', { text: 'Out in the wilds' }),
       h('ul', { class: 'gw-tips' },
-        h('li', { text: 'Gather logs, make planks, then a workbench. Better tools reach deeper ore.' }),
+        h('li', { text: 'Gather logs, make planks, then a workbench. Better tools reach deeper ore. Build a furnace to cook food and make glass.' }),
         h('li', { text: 'Monsters rise after dusk. Lanterns and hearth totems keep them back.' }),
         h('li', { text: 'Honeyfruit befriends gentle creatures, and some of them will carry you.' }),
         h('li', { text: 'At the Menagerie, sell what you find for Glints and buy creatures for its viewing hall. They lay eggs you can hatch anywhere.' }),
@@ -1234,22 +1234,22 @@
 
   function open(name, data) {
     if (!root) return;
-    const builders = { inventory: satchelMenu, craft: satchelMenu, chest: chestMenu, shop: shopMenu, bestiary: bestiaryMenu, map: mapMenu };
+    const builders = { inventory: satchelMenu, craft: satchelMenu, furnace: satchelMenu, chest: chestMenu, shop: shopMenu, bestiary: bestiaryMenu, map: mapMenu };
     if (!has(builders, name)) return;
-    const fromBench = name === 'craft' || (!!menu && menu.bench && name !== 'chest' && name !== 'shop');
+    const fromBench = name === 'craft' || (!!menu && menu.bench && name !== 'chest' && name !== 'shop' && name !== 'furnace');
     closeMenu();
     closeChat();
     if (screenName) show(null);
-    menu = { name: name === 'craft' ? 'inventory' : name, data: data || {}, bench: fromBench, tick: null, destroy: null };
+    menu = { name: name === 'craft' || name === 'furnace' ? 'inventory' : name, oven: name === 'furnace', data: data || {}, bench: fromBench, tick: null, destroy: null };
     shownAt = performance.now();
-    const titles = { inventory: fromBench ? 'Workbench' : 'Satchel', chest: 'Chest', shop: 'The Menagerie', bestiary: 'Bestiary', map: 'Map' };
-    const tabs = name === 'chest' || name === 'shop' ? h('h2', { text: titles[name] }) : h('nav', { class: 'gw-tabs', 'aria-label': 'Menus' },
+    const titles = { inventory: fromBench ? 'Workbench' : name === 'furnace' ? 'Furnace' : 'Satchel', furnace: 'Furnace', chest: 'Chest', shop: 'The Menagerie', bestiary: 'Bestiary', map: 'Map' };
+    const tabs = name === 'chest' || name === 'shop' || name === 'furnace' ? h('h2', { text: titles[name] }) : h('nav', { class: 'gw-tabs', 'aria-label': 'Menus' },
       [['inventory', titles.inventory, 'E'], ['bestiary', 'Bestiary', 'B'], ['map', 'Map', 'M']].map(([id, label, key]) =>
         h('button', {
           type: 'button', class: 'gw-tab', 'aria-current': menu.name === id ? 'page' : null,
           onclick: () => { sound('ui'); if (menu.name !== id) open(id); },
         }, label, h('kbd', { text: key }))));
-    if (name !== 'chest' && name !== 'shop') tabs.append(h('span', { class: 'gw-pad-only' }, glyph('LB'), glyph('RB')));
+    if (name !== 'chest' && name !== 'shop' && name !== 'furnace') tabs.append(h('span', { class: 'gw-pad-only' }, glyph('LB'), glyph('RB')));
     const body = h('div', { class: 'gw-book-body gw-body-' + menu.name });
     const closeBtn = h('button', { type: 'button', class: 'gw-close', 'aria-label': 'Close', onclick: () => { sound('ui'); leaveMenu(); } },
       svg('', '0 0 20 20', '<path d="M5 5 L15 15 M15 5 L5 15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>'));
@@ -1577,7 +1577,7 @@
   let craftFilter = 'all';
 
   function satchelMenu(body) {
-    const bench = menu.bench;
+    const oven = menu.oven, bench = oven ? 'furnace' : menu.bench;
     slotViews = [];
     const wear = (where, name) => h('div', { class: 'gw-wear' }, slotView(gearCell(where), 'gear', where === 'armor' ? 1 : 2, name).el, h('span', { text: name }));
 
@@ -1596,7 +1596,7 @@
     const list = h('div', { class: 'gw-recipes' });
     const none = h('p', { class: 'gw-none', text: 'No recipe matches. Try another word or category.', hidden: true });
 
-    const rows = (GW.recipes || []).filter((r) => itemDef(r.out[0])).map((recipe, order) => {
+    const rows = (GW.recipes || []).filter((r) => itemDef(r.out[0]) && (!oven || r.furnace)).map((recipe, order) => {
       const [outKey, outN] = recipe.out;
       const needs = totals(recipe);
       const parts = Object.keys(needs).map((key) => {
@@ -1607,7 +1607,7 @@
       const el = h('button', { type: 'button', class: 'gw-recipe', onclick: (e) => craftRow(row, e.shiftKey) },
         icon(outKey, 'gw-icon-big'),
         h('span', { class: 'gw-recipe-main' },
-          h('span', { class: 'gw-recipe-name' }, itemName(outKey) + (outN > 1 ? ' ×' + outN : ''), recipe.bench && h('i', { text: 'Workbench' })),
+          h('span', { class: 'gw-recipe-name' }, itemName(outKey) + (outN > 1 ? ' ×' + outN : ''), recipe.bench && h('i', { text: 'Workbench' }), recipe.furnace && h('i', { text: oven ? recipe.secs + ' seconds' : 'Furnace' })),
           h('span', { class: 'gw-needs' }, parts.map((p) => p.el))));
       el.addEventListener('pointermove', (e) => showTip(outKey, e.clientX, e.clientY));
       el.addEventListener('pointerleave', hideTip);
@@ -1619,8 +1619,14 @@
     function craftRow(row, many) {
       const [key, n] = row.recipe.out;
       if (!Inv.canCraft(row.recipe, bench)) {
-        toast(row.recipe.bench && !bench ? 'This one needs a workbench' : 'You are missing ingredients');
+        toast(row.recipe.furnace && !oven ? 'Cook this one in a furnace' : row.recipe.bench && !bench ? 'This one needs a workbench' : 'You are missing ingredients');
         return;
+      }
+      if (oven) { // batches queue up and cook one after another
+        let queued = 0, why = null;
+        while (queued < (many ? 8 : 1) && !(why = GW.game.cook(row.recipe, menu.data.at))) queued++;
+        if (!queued) { toast(why); return; }
+        sound('craft'); replay(row.el, 'is-made'); refresh(); return;
       }
       const limit = many ? Math.max(1, Math.floor(stackSize(key) / (n || 1))) : 1;
       let made = 0;
@@ -1631,10 +1637,23 @@
       refresh();
     }
 
+    const fire = h('div', { class: 'gw-fire', role: 'status', 'aria-label': 'Cooking now' });
+    let fireStamp = null;
+    function drawJobs() {
+      const jobs = GW.game.cookJobs ? GW.game.cookJobs(menu.data.at) : [];
+      const next = jobs.map((j) => j.out.join()).join('|');
+      if (next !== fireStamp) {
+        fireStamp = next;
+        fire.replaceChildren(...(jobs.length ? jobs.map((j) => h('span', { class: 'gw-job' }, icon(j.out[0]), h('b', { text: '×' + j.out[1] }), h('i', {}))) : [h('p', { class: 'gw-hint', text: 'The embers are waiting. Pick something to cook.' })]));
+      }
+      if (jobs.length && fire.firstChild && fire.firstChild.lastChild) setStyle(fire.firstChild.lastChild, 'width', Math.min(100, jobs[0].t / jobs[0].T * 100).toFixed(1) + '%');
+    }
+
     let stamp = '';
     function refresh() {
       refreshSlots();
       if (purse) purse.refresh();
+      if (oven) drawJobs();
       let next = '';
       for (const s of Inv.slots) next += s ? s.key + s.n + '|' : '|';
       if (next === stamp) return;
@@ -1647,10 +1666,10 @@
           setClass(p.el, 'is-short', have < p.need);
           if (have < p.need) ready = false;
         }
-        const can = ready && (!row.recipe.bench || bench);
+        const can = ready && (row.recipe.furnace ? oven : !row.recipe.bench || bench);
         row.rank = can ? 0 : ready ? 1 : 2;
         setClass(row.el, 'is-ready', can);
-        setClass(row.el, 'is-benchless', !!row.recipe.bench && !bench);
+        setClass(row.el, 'is-benchless', (!!row.recipe.bench && !bench) || (!!row.recipe.furnace && !oven));
         setAttr(row.el, 'aria-disabled', String(!can));
       }
       // Never reshuffle rows under the pointer or the focused row.
@@ -1659,7 +1678,7 @@
 
     function arrange() {
       const q = search.value.trim().toLowerCase();
-      const shown = rows.filter((r) => (craftFilter === 'all' || r.cat === craftFilter) && r.words.includes(q))
+      const shown = rows.filter((r) => (oven || craftFilter === 'all' || r.cat === craftFilter) && r.words.includes(q))
         .sort((a, b) => a.rank - b.rank || a.order - b.order);
       const focused = document.activeElement;
       list.replaceChildren(...shown.map((r) => r.el));
@@ -1675,7 +1694,7 @@
         packGrids(),
         h('p', { class: 'gw-hint gw-mouse-only', text: 'Shift-click moves a stack. Right-click splits it. Drop it outside to throw it away.' })),
       h('div', { class: 'gw-page gw-page-craft' },
-        search, h('div', { class: 'gw-chips' }, chips),
+        oven ? fire : search, oven ? '' : h('div', { class: 'gw-chips' }, chips),
         bench ? '' : h('p', { class: 'gw-hint', text: 'Stand at a workbench to make everything here.' }),
         list, none));
     refresh();
@@ -2928,7 +2947,7 @@
 
   GW.UI = {
     init, update, open, show, toast, pickup, damageFlash, damageNumber, prompt, mining, setObjective,
-    staminaFlash, lesson, nameTags, chat, openChat, pad, setPadMode,
+    staminaFlash, furnaceAt: () => (menu && menu.oven ? menu.data.at : [NaN, NaN, NaN]), lesson, nameTags, chat, openChat, pad, setPadMode,
     close() { closeMenu(); closeChat(); },
     isOpen: () => !!menu || chatOpen,
     controls: CONTROLS, // edit these rows if the real keys differ

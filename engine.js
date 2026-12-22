@@ -40,19 +40,20 @@
   // ------------------------------------------------------------------ world
   const chunks = new Map();
   const key = (cx, cz) => (cx + 32768) * 65536 + (cz + 32768);
-  let OPAQUE, CLEAR, ATTEN, EMIT, KIND; // per-id lookup tables
+  let OPAQUE, BLOCKS, CLEAR, ATTEN, EMIT, KIND; // per-id lookup tables
   let edits = new Map();
   let workers = [], epoch = 0, pending = new Set(), nextWorker = 0, gen = null;
   const arrived = [];
 
   function buildTables() {
-    OPAQUE = new Uint8Array(256); CLEAR = new Uint8Array(256); ATTEN = new Uint8Array(256).fill(1); EMIT = new Uint8Array(256); KIND = new Uint8Array(256);
+    OPAQUE = new Uint8Array(256); BLOCKS = new Uint8Array(256); CLEAR = new Uint8Array(256); ATTEN = new Uint8Array(256).fill(1); EMIT = new Uint8Array(256); KIND = new Uint8Array(256);
     for (const b of GW.blocks) {
       if (!b) continue;
-      OPAQUE[b.id] = b.opaque ? 1 : 0; EMIT[b.id] = b.light | 0;
-      KIND[b.id] = { none: 0, cube: 1, cross: 2, liquid: 3 }[b.kind];
+      OPAQUE[b.id] = b.opaque ? 1 : 0; BLOCKS[b.id] = b.opaque || b.dense ? 1 : 0; // slabs and stairs stop light like full blocks
+      EMIT[b.id] = b.light | 0;
+      KIND[b.id] = { none: 0, cube: 1, cross: 2, liquid: 3, shape: 4 }[b.kind];
       const leaf = b.kind === 'cube' && !b.opaque && b.sound === 'leaf';
-      CLEAR[b.id] = !b.opaque && !leaf && b.kind !== 'liquid' ? 1 : 0;
+      CLEAR[b.id] = !b.opaque && !b.dense && !leaf && b.kind !== 'liquid' ? 1 : 0;
       ATTEN[b.id] = leaf || b.kind === 'liquid' ? 2 : 1;
     }
   }
@@ -95,7 +96,7 @@
       for (let d = 0; d < 6; d++) {
         if (!step(c, i, d)) continue;
         const id = nbC.data[nbI];
-        if (OPAQUE[id]) continue;
+        if (BLOCKS[id]) continue;
         const nl = sh && d === 5 && L === 15 && CLEAR[id] ? 15 : L - ATTEN[id];
         const v = nbC.light[nbI];
         if (((v >> sh) & 15) < nl) {
@@ -178,6 +179,7 @@
     freeMesh(c); chunks.delete(key(c.cx, c.cz)); if (lastC === c) lastC = null;
   }
 
+  const joins = (b, id) => !!OPAQUE[id] || GW.blocks[id].link === b.link;
   const world = GW.world = {
     chunks,
     reset(seed, version = 2) {
@@ -188,7 +190,7 @@
       if (!workers.length && location.protocol !== 'file:') {
         try {
           for (let i = 0; i < 2; i++) {
-            const w = new Worker('worker.js?v=6');
+            const w = new Worker('worker.js?v=7');
             w.onmessage = (e) => { if (e.data.epoch === epoch) arrived.push(e.data); };
             w.onerror = (e) => { console.warn('World worker unavailable, generating on the main thread.', e.message); workers.forEach((v) => v.terminate()); workers = []; pending.clear(); };
             workers.push(w);
@@ -206,6 +208,23 @@
       const c = chunkAt(x, z); if (!c) return true;
       return GW.blocks[c.data[(x & 15) + (z & 15) * 16 + y * AREA]].solid;
     },
+    // Collision boxes of a shaped block, in eighths. Joined pieces depend on their neighbours.
+    boxes(id, x, y, z) {
+      const b = GW.blocks[id]; if (!b.forms) return b.boxes;
+      return b.forms[(joins(b, world.get(x, y, z - 1)) ? 1 : 0) | (joins(b, world.get(x + 1, y, z)) ? 2 : 0) | (joins(b, world.get(x, y, z + 1)) ? 4 : 0) | (joins(b, world.get(x - 1, y, z)) ? 8 : 0)];
+    },
+    // Does this box of space touch anything solid?
+    hits(x0, y0, z0, x1, y1, z1) {
+      for (let y = Math.floor(y0) - 1; y <= Math.floor(y1 - .001); y++) for (let z = Math.floor(z0); z <= Math.floor(z1 - .001); z++) for (let x = Math.floor(x0); x <= Math.floor(x1 - .001); x++) {
+        const low = y < Math.floor(y0), id = world.get(x, y, z);
+        if (KIND[id] !== 4) { if (!low && world.solid(x, y, z)) return true; continue; }
+        const b = GW.blocks[id]; if (b.ghost || (low && !b.tall)) continue;
+        for (const q of world.boxes(id, x, y, z)) if (x + q[0] / 8 < x1 && x + q[3] / 8 > x0 && y + q[1] / 8 < y1 && y + (b.tall ? 1.8 : q[4] / 8) > y0 && z + q[2] / 8 < z1 && z + q[5] / 8 > z0) return true;
+      }
+      return false;
+    },
+    // Creatures think in whole blocks, and treat the space above a fence as fence.
+    wall(x, y, z) { return world.solid(x, y, z) || !!GW.blocks[world.get(x, y - 1, z)].tall; },
     loaded: (x, z) => !!chunkAt(Math.floor(x), Math.floor(z)),
     raw(x, y, z) {
       if (y >= H) return 240; if (y < 0) return 0;
@@ -257,7 +276,19 @@
       let nx = 0, ny = 0, nz = 0, t = 0;
       while (t <= max) {
         const id = world.get(x, y, z), kd = KIND[id];
-        if (id && (kd !== 3 || liquids)) return { x, y, z, nx, ny, nz, dist: t, id };
+        if (kd === 4) {
+          let hit = null;
+          for (const q of world.boxes(id, x, y, z)) {
+            let a = 0, b = max, ax = -1;
+            for (let k = 0; k < 3; k++) {
+              const o = k === 0 ? ox - x : k === 1 ? oy - y : oz - z, d = k === 0 ? dx : k === 1 ? dy : dz; let lo = (q[k] / 8 - o) / d, hi = (q[k + 3] / 8 - o) / d;
+              if (!d) { if (o < q[k] / 8 || o > q[k + 3] / 8) b = -1; continue; }
+              if (lo > hi) { const s = lo; lo = hi; hi = s; } if (lo > a) { a = lo; ax = k; } if (hi < b) b = hi;
+            }
+            if (a <= b && (!hit || a < hit.dist)) hit = { x, y, z, nx: ax === 0 ? -sx : 0, ny: ax === 1 ? -sy : 0, nz: ax === 2 ? -sz : 0, dist: a, id };
+          }
+          if (hit) return hit;
+        } else if (id && (kd !== 3 || liquids)) return { x, y, z, nx, ny, nz, dist: t, id };
         if (tx < ty && tx < tz) { x += sx; t = tx; tx += tdx; nx = -sx; ny = nz = 0; }
         else if (ty < tz) { y += sy; t = ty; ty += tdy; ny = -sy; nx = nz = 0; }
         else { z += sz; t = tz; tz += tdz; nz = -sz; nx = ny = 0; }
@@ -342,7 +373,7 @@
     });
   }
   let sbuf = new Uint8Array(1 << 20), wbuf = new Uint8Array(1 << 18);
-  const UVC = [2, 3, 1, 0]; // corner -> uv bits: bit0 = u, bit1 = v (v grows downward)
+  const UVC = [128, 136, 8, 0]; // corner -> uv in eighths of a tile: u in the low nibble, v in the high (v grows downward)
   const vAO = [0, 0, 0, 0], vS = [0, 0, 0, 0], vB = [0, 0, 0, 0];
 
   function padCopy(c) {
@@ -363,6 +394,38 @@
     }
   }
 
+  // Slabs and stairs hold no light of their own, so borrow a little from around them for shading.
+  function lendLight() {
+    for (let p = PA + PX + 1; p < plt.length - PA - PX - 1; p++) {
+      const id = pid[p]; if (!BLOCKS[id] || OPAQUE[id]) continue; let s = 0, b = 0;
+      for (const o of [1, -1, PX, -PX, PA, -PA]) if (!BLOCKS[pid[p + o]]) { s = Math.max(s, plt[p + o] >> 4); b = Math.max(b, plt[p + o] & 15); }
+      plt[p] = Math.max(0, s - 1) << 4 | Math.max(0, b - 1);
+    }
+  }
+
+  // Shaped blocks: any number of boxes, each face cropped from the tile where it sits.
+  function meshShape(b, p, x, y, z, sn) {
+    const tg = GW.tileGlow; let list = b.boxes;
+    if (b.forms) list = b.forms[(joins(b, pid[p - PX]) ? 1 : 0) | (joins(b, pid[p + 1]) ? 2 : 0) | (joins(b, pid[p + PX]) ? 4 : 0) | (joins(b, pid[p - 1]) ? 8 : 0)];
+    for (const q of list) for (let f = 0; f < 6; f++) {
+      const F = FACES[f], ax = F.n[0] ? 0 : F.n[1] ? 1 : 2, pos = F.n[ax] > 0, edge = pos ? q[ax + 3] === 8 : q[ax] === 0, nb = p + F.o;
+      if (edge && OPAQUE[pid[nb]]) continue;
+      const t = q[6] || b.tiles, layer = t[f === 2 ? 0 : f === 3 ? 2 : 1], glow = Math.round(Math.min(1, tg[layer] || 0) * 63);
+      const l = plt[(edge || (b.dense && ax === 1)) && !OPAQUE[pid[nb]] ? nb : p], sk = (l >> 4) * 17, bl = Math.max(l & 15, b.light) * 17;
+      const [c0, c1, , c3] = F.c, ua = c0[0] !== c1[0] ? 0 : 2, va = c0[1] !== c3[1] ? 1 : c0[0] !== c3[0] ? 0 : 2;
+      for (let k = 0; k < 4; k++) {
+        const c = F.c[k], v = [c[0] ? q[3] : q[0], c[1] ? q[4] : q[1], c[2] ? q[5] : q[2]];
+        let tu = c0[ua] ? 8 - v[ua] : v[ua], tv = c3[va] ? 8 - v[va] : v[va];
+        if (ax === 1 && b.rot) { tu = v[0]; tv = v[2]; for (let r = 0; r < b.rot; r++) [tu, tv] = [tv, 8 - tu]; }
+        const Y = y * 8 + v[1];
+        sbuf[sn++] = x * 8 + v[0]; sbuf[sn++] = Y >> 2; sbuf[sn++] = z * 8 + v[2]; sbuf[sn++] = f | (Y & 3) << 6;
+        sbuf[sn++] = layer; sbuf[sn++] = tu | tv << 4; sbuf[sn++] = sk; sbuf[sn++] = bl;
+        sbuf[sn++] = 230; sbuf[sn++] = 230; sbuf[sn++] = 230; sbuf[sn++] = (ax === 1 ? 3 : v[1] ? 3 : 2) | glow << 2;
+      }
+    }
+    return sn;
+  }
+
   const tintCache = new Map();
   function tintFor(c) { // biome tint at the corners of a chunk, blended across it
     const at = (x, z) => {
@@ -374,7 +437,7 @@
   }
 
   function meshChunk(c) {
-    padCopy(c);
+    padCopy(c); lendLight();
     c.dirty = false; c.urgent = false;
     const B = GW.B, tg = GW.tileGlow, tint = tintFor(c);
     let sn = 0, wn = 0;
@@ -403,13 +466,14 @@
         }
         continue;
       }
+      if (kd === 4) { sn = meshShape(b, p, x, y, z, sn); continue; }
       const liquid = kd === 3, water = liquid && id === B.WATER, leaf = b.sound === 'leaf' && !b.opaque;
       const surf = liquid && KIND[pid[p + PA]] !== 3;
       for (let f = 0; f < 6; f++) {
         const F = FACES[f], q = p + F.o, nid = pid[q];
         if (OPAQUE[nid] && !(surf && f === 2)) continue;
         if (liquid ? KIND[nid] === 3 : nid === id && !leaf) continue;
-        const layer = b.tiles[f === 2 ? 0 : f === 3 ? 2 : 1], glow = Math.round(Math.min(1, tg[layer] || 0) * 63);
+        const layer = b.front === f ? b.frontTile : b.tiles[f === 2 ? 0 : f === 3 ? 2 : 1], glow = Math.round(Math.min(1, tg[layer] || 0) * 63);
         for (let k = 0; k < 4; k++) {
           const s = F.s[k], a = pid[p + s[0]], d = pid[p + s[1]], e = pid[p + s[2]], oa = OPAQUE[a], od = OPAQUE[d], oe = OPAQUE[e];
           let ls = plt[q] >> 4, lb = plt[q] & 15, n = 1;
@@ -505,12 +569,12 @@ layout(location=0) in uvec4 a; layout(location=1) in uvec4 b; layout(location=2)
 uniform vec3 uOff; uniform float uRise;
 out vec3 vW; out vec3 vUV; out vec2 vL; out vec3 vT; out float vAO; out float vG; flat out int vN; flat out int vLiq;
 void main(){
-  vec3 p=vec3(float(a.x)/8.,float(a.y)/2.,float(a.z)/8.)+uOff;
+  vec3 p=vec3(float(a.x)/8.,float(a.y)/2.+float(a.w>>6)*.125,float(a.z)/8.)+uOff;
   uint f=a.w; vN=int(f&7u); vLiq=int((f>>4)&1u);
   if((f&8u)!=0u){ float t=uTime*1.4; p.x+=sin(t+p.x*.6+p.z*.4+p.y*.3)*.045; p.z+=cos(t*.8+p.z*.7+p.y*.4)*.045; }
   if((f&32u)!=0u) p.y-=.13+.05*sin(uTime*1.3+p.x*.8+p.z*.6);
   p.y-=uRise;
-  vW=p; vUV=vec3(float(b.y&1u),float((b.y>>1)&1u),float(b.x));
+  vW=p; vUV=vec3(float(b.y&15u)/8.,float(b.y>>4)/8.,float(b.x));
   vL=vec2(b.zw)/255.; vT=vec3(c.xyz)/230.; vAO=float(c.w&3u)/3.; vG=float(c.w>>2)/63.;
   gl_Position=uVP*vec4(p,1.);
 }`;
@@ -781,7 +845,7 @@ void main(){ vec2 u=q*.5+.5; if(uWet>.5) u+=vec2(sin(u.y*18.+uTime*2.),cos(u.x*1
     quality, fogDist: 100, cave: 0, lamp: 0, wet: false, hurt: 0, cam,
     init: initGL,
     box(m, r, g, b, em = 0, light = 1, flash = 0) { pushBox(m, r, g, b, em, light, flash, -1, -1); },
-    blockBox(m, id, light = 1, em = 0) { const t = GW.blocks[id].tiles; pushBox(m, 1, 1, 1, em, light, 0, t[0], t[1]); },
+    blockBox(m, id, light = 1, em = 0, own) { const t = own || GW.blocks[id].tiles; pushBox(m, 1, 1, 1, em, light, 0, t[0], t[1]); },
     beginHand() { toHand = true; }, endHand() { toHand = false; },
     particle(p) {
       if (np >= PMAX) return; const i = np++ * PS;
