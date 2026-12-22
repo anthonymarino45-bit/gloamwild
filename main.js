@@ -33,7 +33,7 @@
   let eyeH = 1.62, invuln = 0, sinceHurt = 99, airT = 0, fallTop = 0, breath = 12, spawnPt = [0, 60, 0], seed = 1, deathCause = '', lavaT = 0, stepD = 0, dashT = 0, coyote = 0;
   let mine = null, swingT = 1, attackCd = 0, useCd = 0, bob = 0, bobA = 0, fovKick = 0, hook = null, gliding = false, slow = 0, equipT = 0, lastHeld = null, saveT = 0, waiting = false, autosaveOk = true;
   const drops = [], shots = [], chests = new Map(), waterQ = [], leafQ = [], placedAt = new Map();
-  let openChest = null;
+  let openChest = null, worldV = 2;
 
   const settings = Object.assign({ sens: 1, volume: .8, music: .5, viewDist: 7, fov: 75, padSens: 1, padInvert: false, rumble: true }, store.get(SET));
 
@@ -48,10 +48,10 @@
     summonBoss() { const a = GW.worldgen.altar(); GW.Creatures.summonBoss(a[0], a[1], a[2]); game.toast('The sky goes dark. Vorrakai has come.'); },
     bossDefeated() { if (GW.Net) GW.Net.broadcast({ t: 'won' }); win(); },
     explode, sprinkleSave: save,
-    newGame(s) { start({ seed: hashSeed(s) }); },
+    newGame(s) { start({ seed: hashSeed(s), gv: 2 }); },
     continueGame() { const s = store.get(SAVE); if (s) start(s); },
     startAsGuest(w) { start(w, true); },
-    worldPacket: () => ({ seed, edits: W.exportEdits(), time: { day: time.day, t: time.t }, spawn: spawnPt, creatures: GW.Creatures.serialize() }),
+    worldPacket: () => ({ seed, gv: worldV, edits: W.exportEdits(), time: { day: time.day, t: time.t }, spawn: spawnPt, creatures: GW.Creatures.serialize() }),
     resume() { UI.close(); closeChest(); UI.show(null); if (player.dead) return; game.state = 'playing'; lock(); },
     pause() { if (game.state !== 'playing' && game.state !== 'menu') return; UI.close(); closeChest(); game.state = 'paused'; unlock(); UI.show('pause'); save(); },
     respawn() {
@@ -71,7 +71,8 @@
   }
 
   function start(s, guest) {
-    seed = s.seed; W.reset(seed); W.importEdits(s.edits);
+    seed = s.seed; worldV = s.gv || 1; // worlds saved before the big expansion keep their old terrain
+    W.reset(seed, worldV); W.importEdits(s.edits);
     GW.Creatures.reset(); drops.length = shots.length = waterQ.length = leafQ.length = 0; chests.clear(); placedAt.clear(); R.clearParticles();
     for (const [k, v] of s.chests || []) chests.set(k, v);
     Object.assign(time, { day: 0, t: .06 }, s.time);
@@ -92,7 +93,7 @@
     const p = { pos: player.pos.map((v) => +v.toFixed(2)), hp: player.dead ? 100 : player.hp, food: player.food, yaw: player.yaw };
     if (player.dead) p.pos = spawnPt.slice();
     if (GW.Net && GW.Net.mode === 'guest') { store.set('gloamwild-guest-' + seed, { inv: Inv.serialize(), player: p }); return; }
-    const ok = store.set(SAVE, { v: 1, seed, edits: W.exportEdits(), chests: [...chests], time: { day: time.day, t: time.t }, spawn: spawnPt, player: p, inv: Inv.serialize(), creatures: GW.Creatures.serialize(), won: game.won });
+    const ok = store.set(SAVE, { v: 1, gv: worldV, seed, edits: W.exportEdits(), chests: [...chests], time: { day: time.day, t: time.t }, spawn: spawnPt, player: p, inv: Inv.serialize(), creatures: GW.Creatures.serialize(), won: game.won });
     if (!ok && autosaveOk) { autosaveOk = false; UI.toast('This browser could not save your world.'); }
   }
   game.guestSave = (s) => store.get('gloamwild-guest-' + s);
@@ -197,9 +198,11 @@
     if (collides(p[0], p[1], p[2], 1.8)) p[a] = o;
     return true;
   }
+  const charm = () => { const c = Inv.gear.charm; return c && (c.key || c); };
+  let jetting = false, jetS = 0, denied = 0;
   const hasGlider = () => Inv.count('glider') > 0 || (Inv.gear.charm && (Inv.gear.charm.key || Inv.gear.charm) === 'glider');
   function dash() {
-    if (player.stamina < 25 || dashT > 0 || player.riding) return;
+    if (dashT > 0 || player.riding) return; if (player.stamina < 25) { UI.staminaFlash?.(); return; }
     let f = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0), s = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0); if (!f && !s) { s = GW.Pad.move[0]; f = GW.Pad.move[1]; } if (!f && !s) f = -1;
     const l = Math.hypot(f, s), sy = Math.sin(player.yaw), cy = Math.cos(player.yaw);
     player.vel[0] = (-sy * f + cy * s) / l * 15; player.vel[2] = (-cy * f - sy * s) / l * 15; if (player.onGround) player.vel[1] = 3.2;
@@ -234,9 +237,9 @@
     const acc = dashT > .3 ? 1.5 : player.onGround ? 14 : player.inWater ? 6 : gliding ? 2.2 : 4.5, k = 1 - Math.exp(-acc * dt);
     const gs = gliding ? 1.9 : 1;
     v[0] += (wx * gs - v[0]) * k; v[2] += (wz * gs - v[2]) * k;
-    if (sprint && (f || s)) player.stamina = Math.max(0, player.stamina - dt * 7); else player.stamina = Math.min(100, player.stamina + dt * (player.food > 10 ? 16 : 6));
+    if (sprint && (f || s)) player.stamina = Math.max(0, player.stamina - dt * 7); else if (!jetting) player.stamina = Math.min(100, player.stamina + dt * (player.food > 10 ? 16 : 6));
 
-    gliding = false; coyote = player.onGround ? .1 : coyote - dt;
+    gliding = false; jetting = false; denied -= dt; coyote = player.onGround ? .1 : coyote - dt;
     if (hook) {
       const d = [hook.x - p[0], hook.y - p[1] - 1, hook.z - p[2]], L = Math.hypot(...d); hook.t += dt;
       if (L < 1.6 || hook.t > 2.6 || (jump && hook.t > .25)) { if (v[1] < 7) v[1] = 7; hook = null; fallTop = p[1]; }
@@ -249,7 +252,14 @@
       v[1] -= 25 * dt;
       if (jump && coyote > 0 && v[1] < 1) { v[1] = 8.7; coyote = 0; Audio.sfx('jump'); airT = 0; }
       airT = player.onGround ? 0 : airT + dt;
-      if (jump && v[1] < -.5 && airT > .35 && hasGlider()) { gliding = true; v[1] = Math.max(v[1], -2.1); fallTop = p[1]; }
+      if (jump && airT > .28 && charm() === 'jetpack') {
+        if (player.stamina > 1) {
+          jetting = true; player.stamina = Math.max(0, player.stamina - dt * 15); v[1] = Math.min(6.4, v[1] + dt * 46); fallTop = p[1];
+          if ((jetS -= dt) <= 0) { jetS = .12; Audio.sfx('jetpack', { vol: .5 }); }
+          for (const sd of [-.16, .16]) R.particle({ x: p[0] + cy * sd + sy * .25, y: p[1] + .75, z: p[2] - sy * sd + cy * .25, vx: rnd(.5, -.5), vy: -5, vz: rnd(.5, -.5), life: .35, size: .12, r: .3, g: .9, b: 1, glow: 1 });
+        } else if (denied <= 0) { denied = 1; UI.staminaFlash?.(); }
+      }
+      if (jump && !jetting && v[1] < -.5 && airT > .35 && hasGlider()) { gliding = true; v[1] = Math.max(v[1], -2.1); fallTop = p[1]; }
       v[1] = Math.max(v[1], -52);
     }
     const n = Math.max(1, Math.ceil(Math.hypot(v[0], v[1], v[2]) * dt / .35)), h = dt / n, preY = v[1]; let hitG = false;
@@ -271,7 +281,7 @@
     const hs = Math.hypot(v[0], v[2]);
     bobA += ((hitG && hs > .6 ? Math.min(1, hs / 6) : 0) - bobA) * Math.min(1, dt * 9); bob += hs * dt * 1.75;
     if (hitG) { stepD += hs * dt; if (stepD > 2.1) { stepD = 0; const b = GW.blocks[W.get(fl(p[0]), fl(p[1] - .2), fl(p[2]))]; if (b.sound) Audio.sfx('step_' + b.sound, { vol: sneak ? .2 : .55 }); } }
-    fovKick += (((sprint && hs > 5 ? .09 : 0) + (gliding ? .12 : 0) + (hook ? .15 : 0) + (dashT > .3 ? .12 : 0)) - fovKick) * Math.min(1, dt * 8);
+    fovKick += (((sprint && hs > 5 ? .09 : 0) + (gliding ? .12 : 0) + (jetting ? .08 : 0) + (hook ? .15 : 0) + (dashT > .3 ? .12 : 0)) - fovKick) * Math.min(1, dt * 8);
     eyeH += ((sneak ? 1.38 : 1.62) - eyeH) * Math.min(1, dt * 12);
   }
   let landKick = 0;
@@ -302,7 +312,7 @@
   function primary() { if (aim.foe) attack(); }
   function attack() {
     if (attackCd > 0) return; const it = heldItem(), c = aim.foe.creature; if (spared(c)) { attackCd = .4; swing(); return; }
-    let dmg = it && it.damage ? it.damage : 3; if (it && it.type === 'weapon' && it.key === 'sunbow') dmg = 3;
+    let dmg = it && it.damage ? it.damage : 3; if (it && (it.ranged || it.key === 'sunbow')) dmg = 3;
     const crit = player.vel[1] < -1.5 && !player.onGround && !player.inWater; if (crit) dmg *= 1.5;
     attackCd = (it && it.cooldown) || .42; swing(); const d = lookDir();
     hitCreature(c, dmg, d[0], d[2], crit, aim.foe.dist);
@@ -399,7 +409,7 @@
   function useCreature() {
     if (!aim.foe) return false; const c = aim.foe.creature, h = Inv.held();
     if (GW.Net && GW.Net.mode === 'guest') {
-      if (c.tamed && c.sp && c.sp.rideable && (!h || h.key !== 'honeyfruit') && !c.riderId) { mount(c); return true; }
+      if (c.tamed && c.sp && c.sp.rideable && !(c.scale <= .75) && (!h || h.key !== 'honeyfruit') && !c.riderId) { mount(c); return true; }
       if (c.isEgg) { GW.Net.toHost({ t: 'interact', id: c.id, key: '' }); swing(); return true; }
       if (h) { GW.Net.toHost({ t: 'interact', id: c.id, key: h.key }); return !c.sp.hostile; } return false;
     }
@@ -488,6 +498,10 @@
       if (!Inv.remove('light_bolt', 1)) { UI.toast('You need Light Bolts for the Sunbow.'); useCd = .8; return; }
       useCd = it.cooldown || .55; swingT = .35; Audio.sfx('bow'); addShot({ kind: 'bolt', x: e[0] + d[0] * .6, y: e[1] - .12, z: e[2] + d[2] * .6, vx: d[0] * 46, vy: d[1] * 46, vz: d[2] * 46, dmg: it.damage || 14, mine: true }, true); return;
     }
+    if (it.key === 'plasma_caster') {
+      if (!Inv.remove('energy_cell', 1)) { UI.toast('You need Energy Cells for the Plasma Caster.'); useCd = .8; return; }
+      useCd = it.cooldown || .22; swingT = .6; Audio.sfx('plasma'); addShot({ kind: 'plasma', x: e[0] + d[0] * .6, y: e[1] - .12, z: e[2] + d[2] * .6, vx: d[0] * 62, vy: d[1] * 62, vz: d[2] * 62, dmg: it.damage || 24, mine: true }, true); return;
+    }
     if (it.key === 'emberbomb') { Inv.consumeHeld(1); useCd = .6; swing(); addShot({ kind: 'bomb', x: e[0], y: e[1], z: e[2], vx: d[0] * 17 + player.vel[0], vy: d[1] * 17 + 4, vz: d[2] * 17 + player.vel[2], life: 1.7, mine: true }, true); return; }
     if (it.egg) {
       const h = aim.block; if (!h) return; const cross = GW.blocks[h.id].kind === 'cross', x = h.x + (cross ? 0 : h.nx) + .5, y = h.y + (cross ? 0 : h.ny), z = h.z + (cross ? 0 : h.nz) + .5; useCd = .5;
@@ -504,7 +518,7 @@
   function place(it) {
     const h = aim.block; let x = h.x, y = h.y, z = h.z; const b = GW.blocks[it.block];
     if (GW.blocks[h.id].kind !== 'cross') { x += h.nx; y += h.ny; z += h.nz; }
-    const cur = W.get(x, y, z), k = GW.blocks[cur].kind; if (cur && k === 'cube' || y < 1 || y >= GW.H) return;
+    const cur = W.get(x, y, z), k = GW.blocks[cur].kind; if (cur && k === 'cube' || y < 1 || y > GW.H - 2) return;
     if (b.kind === 'cross' && !W.solid(x, y - 1, z)) return;
     if (b.solid) {
       for (const p of GW.players) if (x + 1 > p.pos[0] - HW && x < p.pos[0] + HW && z + 1 > p.pos[2] - HW && z < p.pos[2] + HW && y + 1 > p.pos[1] && y < p.pos[1] + 1.8) return;
@@ -542,13 +556,13 @@
   function addShot(s, send) { s.t = 0; shots.push(s); if (send && GW.Net) GW.Net.shareShot(s); }
   function updateShots(dt) {
     for (let i = shots.length - 1; i >= 0; i--) {
-      const s = shots[i]; s.t += dt; s.vy -= (s.kind === 'bomb' ? 20 : 7) * dt; let dead = false;
+      const s = shots[i]; s.t += dt; const pl = s.kind === 'plasma'; s.vy -= (s.kind === 'bomb' ? 20 : pl ? 0 : 7) * dt; let dead = false;
       const v = Math.hypot(s.vx, s.vy, s.vz), L = v * dt, d = [s.vx / v, s.vy / v, s.vz / v];
-      if (s.kind === 'bolt') {
-        const b = W.raycast(s.x, s.y, s.z, ...d, L), c = s.mine && GW.Creatures.raycast(s.x, s.y, s.z, ...d, L);
+      if (s.kind !== 'bomb') {
+        const q = pl ? { r: .3, g: .95, b: 1 } : { r: 1, g: .72, b: .3 }, b = W.raycast(s.x, s.y, s.z, ...d, L), c = s.mine && GW.Creatures.raycast(s.x, s.y, s.z, ...d, L);
         if (c && (!b || c.dist < b.dist) && c.creature !== player.riding && !spared(c.creature)) { hitCreature(c.creature, s.dmg, d[0], d[2], false, 0); dead = true; } else if (b && GW.blocks[b.id].solid) dead = true;
-        if (Math.random() < .8) R.particle({ x: s.x, y: s.y, z: s.z, life: .35, size: .09, r: 1, g: .72, b: .3, glow: 1 });
-        if (dead) R.burst(s.x + d[0] * L * .5, s.y + d[1] * L * .5, s.z + d[2] * L * .5, 10, { r: 1, g: .75, b: .35, speed: 3, size: .1, life: .4, glow: 1 });
+        if (Math.random() < .8) R.particle({ x: s.x, y: s.y, z: s.z, life: .35, size: .09, ...q, glow: 1 });
+        if (dead) R.burst(s.x + d[0] * L * .5, s.y + d[1] * L * .5, s.z + d[2] * L * .5, 10, { ...q, speed: 3, size: .1, life: .4, glow: 1 });
         s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; if (s.t > 4) dead = true;
       } else {
         for (const [a, va] of [['x', 'vx'], ['y', 'vy'], ['z', 'vz']]) { const o = s[a]; s[a] += s[va] * dt; if (W.solid(fl(s.x), fl(s.y), fl(s.z))) { s[a] = o; s[va] *= -.38; if (a === 'y') { s.vx *= .7; s.vz *= .7; } } }
@@ -586,7 +600,7 @@
     }
     models.set(key, out); return out;
   }
-  const GLOWY = /lantern|glow|core|heartshard|bolt|crystal|essence|sunbow|emberbomb|voidglass_|crown/;
+  const GLOWY = /lantern|glow|core|heartshard|bolt|crystal|essence|sunbow|emberbomb|voidglass_|crown|plasma|arc_|energy_cell|circuit|prism|lumen|jetpack/;
   function drawItem(base, key, light) { // base: world matrix whose unit box holds the item
     const it = GW.items[key]; if (!it) return;
     if (it.block !== undefined && GW.blocks[it.block].kind === 'cube') { M4.trs(m2, 0, 0, 0, 0, 0, 0, .62, .62, .62); M4.mul(m3, base, m2); R.blockBox(m3, it.block, light, GW.blocks[it.block].glow ? .35 : 0); return; }
@@ -628,7 +642,7 @@
     const e = player.pos;
     for (const d of drops) { if (Math.abs(d.x - e[0]) > 40 || Math.abs(d.z - e[2]) > 40) continue; M4.trs(m1, d.x, d.y + .28 + Math.sin(d.t * 2.4) * .07, d.z, d.t * 1.5, 0, 0, .4, .4, .4); drawItem(m1, d.key, Math.max(.2, W.light(d.x, d.y + .3, d.z))); }
     for (const s of shots) {
-      if (s.kind === 'bolt') { const v = Math.hypot(s.vx, s.vy, s.vz); R.beam(s.x, s.y, s.z, s.x - s.vx / v * .9, s.y - s.vy / v * .9, s.z - s.vz / v * .9, .06, 1, .75, .35); }
+      if (s.kind !== 'bomb') { const v = Math.hypot(s.vx, s.vy, s.vz); if (s.kind === 'plasma') { R.beam(s.x, s.y, s.z, s.x - s.vx / v * 1.4, s.y - s.vy / v * 1.4, s.z - s.vz / v * 1.4, .08, .3, .95, 1); continue; } R.beam(s.x, s.y, s.z, s.x - s.vx / v * .9, s.y - s.vy / v * .9, s.z - s.vz / v * .9, .06, 1, .75, .35); }
       else { M4.trs(m1, s.x, s.y + .15, s.z, s.t * 6, s.t * 5, 0, .3, .3, .3); R.box(m1, .9, .25 + .2 * Math.sin(s.t * 30), .06, 1, 1, 0); }
     }
     if (hook) { const k = player.eye(), c = R.cam; R.beam(k[0] + c.r[0] * .3 - c.u[0] * .3, k[1] + c.r[1] * .3 - c.u[1] * .3, k[2] + c.r[2] * .3 - c.u[2] * .3, hook.x, hook.y, hook.z, .035, 1, .7, .3); }
@@ -654,16 +668,19 @@
     const h = c('heartshard'), co = c('ember_core') + c('frost_core') + c('bloom_core');
     if (h >= 3) return 'Carry the three Heartshards to the Eclipse Altar'; if (co) return 'Forge your elite core into a Heartshard at a workbench'; if (h) return `Find the next Heartshard (${h} of 3)`;
     if (!any(0)) { if (!c('log') && !c('planks') && !c('workbench') && !nearB) return 'Hold left mouse on a tree to gather wood'; if (!nearB && !c('workbench')) return 'Press E and craft a workbench'; return nearB ? 'Craft a wooden pick at the workbench' : 'Place your workbench'; }
-    if (!any(1)) return 'Mine stone and craft a stone pick'; if (!any(2)) return 'Find glinting sunbrass ore underground'; return 'Hunt the three elites. Press M for the map';
+    if (!any(1)) return 'Mine stone and craft a stone pick'; if (!any(2)) return 'Find glinting sunbrass ore underground'; if (!c('arc_blade') && !c('plasma_caster')) return any(3) ? 'Seek strange signals beyond the wilds, or hunt the elites. Press M for the map' : 'Hunt the three elites. Press M for the map'; return 'Hunt the three elites. Press M for the map';
   }
   let nearB = false;
+  const SCIFI = new Set(['circuit_flats', 'skyfall_wreck', 'prism_wastes', 'the_shatter', 'lumen_mire']);
+  // Drifting particles that give each region its own air: [r, g, b, size, rise, sideways drift]
+  const MOTES = { circuit_flats: [.2, .95, 1, .05, 1.1, .1], skyfall_wreck: [1, .55, .2, .05, .5, .8], prism_wastes: [.85, .7, 1, .06, .1, .5], the_shatter: [.7, .35, 1, .07, .8, .3], lumen_mire: [.35, 1, .7, .1, .6, .2], blossom_highlands: [1, .62, .78, .09, -.7, .9], painted_canyon: [1, .72, .42, .04, .1, 1.3] };
   function ambient(dt) {
     biomeT -= dt; if (biomeT <= 0 || !biome) { biomeT = .5; biome = GW.worldgen.biomeAt(player.pos[0], player.pos[2]); lastBiome = biome.key; }
     game.biome = biome; const e = player.eye(), sl = W.loaded(e[0], e[2]) ? W.skyLight(...e) : 15; caveS += ((sl <= 1 && e[1] < 60 ? 1 : sl < 5 ? .5 * (5 - sl) / 4 : 0) - caveS) * Math.min(1, dt * 1.6); R.cave = caveS < .01 ? 0 : caveS;
     R.wet = W.get(...e.map(fl)) === B.WATER; R.fogDist = settings.viewDist * 16 - 6; const h = Inv.held(); R.lamp += ((h && h.key === 'lantern' ? 1 : 0) - R.lamp) * Math.min(1, dt * 8);
     const boss = GW.Creatures.boss; if (game.state !== 'title') sky.eclipse += ((boss ? 1 : game.won ? 0 : .18) - sky.eclipse) * Math.min(1, dt * .5);
-    fogN = fogN.map((v, i) => v + (biome.fog[i] - v) * Math.min(1, dt)); sky.update(time.t, fogN); time.night = sky.night;
-    Audio.mood(game.state === 'title' ? 'title' : boss ? 'boss' : caveS > .7 ? 'cave' : time.night > .5 ? 'night' : 'day'); Audio.listener(...e, player.yaw);
+    fogN = fogN.map((v, i) => v + (biome.fog[i] - v) * Math.min(1, dt)); const sk = SKIES[biome.key]; tintN = tintN.map((v, i) => v + ((sk ? sk[i] : i === 3 ? 0 : v) - v) * Math.min(1, dt * .7)); alienN += ((SCIFI.has(biome.key) ? 1 : 0) - alienN) * Math.min(1, dt * .7); sky.update(time.t, fogN, tintN, alienN); time.night = sky.night;
+    Audio.mood(game.state === 'title' ? 'title' : boss ? 'boss' : caveS > .7 ? 'cave' : SCIFI.has(biome.key) ? (time.night > .5 ? 'scifi_night' : 'scifi') : time.night > .5 ? 'night' : 'day'); Audio.listener(...e, player.yaw);
     if (game.state !== 'title') { if (time.night > .5 && !sayNight) { sayNight = true; Audio.sfx('night_falls'); UI.toast('The Gloam is rising. Stay near the light.'); } if (time.night < .3 && sayNight) { sayNight = false; Audio.sfx('dawn'); UI.toast(`Dawn of day ${time.day + 1}`); } }
     // drifting motes: pollen by day, fireflies by night, embers and snow by biome
     if (Math.random() < dt * 14) {
@@ -671,10 +688,13 @@
       if (!W.get(fl(x), fl(y), fl(z)) && W.skyLight(x, y, z) > 9) { const k = biome.key, n = time.night > .5;
         if (k === 'frost_spires') R.particle({ x, y: y + 5, z, vx: rnd(.6, -.6), vy: -1.6, vz: rnd(.6, -.6), life: 5, size: .05, r: .9, g: .95, b: 1 });
         else if (k === 'ember_dunes') R.particle({ x, y, z, vx: 1.4, vy: rnd(.8), vz: rnd(.5, -.5), life: 3, size: .05, r: 1, g: .42, b: .12, glow: 1 });
+        else if (MOTES[k]) { const m = MOTES[k]; R.particle({ x, y: y + (m[4] < 0 ? 4 : 0), z, vx: m[5] + rnd(.3, -.3), vy: m[4], vz: rnd(.4, -.4), life: 4, size: m[3], r: m[0], g: m[1], b: m[2], glow: k === 'blossom_highlands' || k === 'painted_canyon' ? 0 : 1 }); }
         else R.particle({ x, y, z, vx: rnd(.4, -.4), vy: rnd(.3, -.1), vz: rnd(.4, -.4), life: 4, size: n ? .07 : .035, r: n ? .6 : 1, g: n ? 1 : .85, b: n ? .45 : .5, glow: 1 }); }
     }
   }
-  let fogN = [.6, .75, .8];
+  // Sky colour of the regions with their own air: r, g, b, strength
+  const SKIES = { circuit_flats: [.12, .5, .72, .6], skyfall_wreck: [.86, .5, .3, .55], prism_wastes: [.78, .66, .98, .5], the_shatter: [.42, .2, .72, .75], lumen_mire: [.18, .62, .5, .6], painted_canyon: [.98, .66, .46, .35], blossom_highlands: [.95, .74, .86, .35], sunken_isles: [.4, .86, .95, .3] };
+  let fogN = [.6, .75, .8], tintN = [.5, .5, .5, 0], alienN = 0;
 
   function simulate(dt) {
     const coop = game.isCoop(), frozen = game.state === 'title' || (!coop && (game.state === 'paused' || game.state === 'menu')) || waiting;
@@ -702,10 +722,14 @@
     return { craft: 'Right click to craft', chest: 'Right click to open', bed: 'Right click to rest', altar: 'Right click to offer Heartshards', shop: 'Right click to trade', door: 'Right click to open or close' }[b.interact] || null;
   }
 
-  let last = performance.now(), slowT = 0, qStep = 0, avg = 16;
+  let last = performance.now(), slowT = 0, qStep = 0, avg = 16, qWas = null, avgWas = 0;
   function autoQuality(ms) {
-    if (document.hidden || waiting || game.state === 'title') return; avg += (Math.min(ms, 100) - avg) * .04; slowT = avg > 23 ? slowT + ms : 0; if (slowT < 4000 || qStep > 4) return; slowT = 0; avg = 16; qStep++;
-    const q = R.quality; if (qStep === 1) { q.scale = .85; } else if (qStep === 2) { q.msaa = false; q.scale = .8; } else if (qStep === 3) q.shadows = false; else if (qStep === 4) q.scale = .65; else if (settings.viewDist > 5) settings.viewDist = 5;
+    if (document.hidden || waiting || game.state === 'title') return; avg += (Math.min(ms, 100) - avg) * .04; slowT = avg > 23 ? slowT + ms : 0; if (slowT < 4000 || qStep > 4) return;
+    const q = R.quality; if (!qWas) { qWas = { ...q }; avgWas = avg; }
+    // If two cuts bought nothing, the screen or browser is capping the frame rate, not the graphics card: put the quality back.
+    if (qStep === 2 && avg > avgWas * .9) { Object.assign(q, qWas); qStep = 9; return; }
+    slowT = 0; avg = 16; qStep++;
+    if (qStep === 1) { q.scale = .85; } else if (qStep === 2) { q.msaa = false; q.scale = .8; } else if (qStep === 3) q.shadows = false; else if (qStep === 4) q.scale = .65; else if (settings.viewDist > 5) settings.viewDist = 5;
   }
   function frame(now) {
     requestAnimationFrame(frame); const ms = now - last; last = now; const dt = Math.min(.05, Math.max(.001, ms / 1000)); autoQuality(ms);
@@ -724,10 +748,10 @@
   }
   let titleY = 60;
 
-  // A hidden tab stops drawing. While hosting, a small timer worker keeps the shared world alive for friends.
+  // A hidden or covered tab stops drawing, and some browsers still call it visible, so watch for missing frames. In co-op, a small timer worker keeps the shared world alive for friends.
   try {
     const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'], { type: 'text/javascript' }))); let lt = performance.now();
-    w.onmessage = () => { const n = performance.now(), d = Math.min(.1, (n - lt) / 1000); lt = n; if (!document.hidden || !game.isCoop()) return; simulate(d / 2); simulate(d / 2); W.stream(player.pos[0], player.pos[2], settings.viewDist, 4); };
+    w.onmessage = () => { const n = performance.now(), d = Math.min(.1, (n - lt) / 1000); lt = n; if ((!document.hidden && n - last < 300) || !game.isCoop()) return; simulate(d / 2); simulate(d / 2); W.stream(player.pos[0], player.pos[2], settings.viewDist, 4); };
   } catch { /* co-op still works while the tab is visible */ }
 
   addEventListener('beforeunload', save); document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); if (game.state === 'playing' && !game.isCoop()) game.pause(); } });

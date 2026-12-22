@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const GW = window.GW = window.GW || {};
-  const S = 16, H = 96, AREA = S * S, VOL = AREA * H;
+  const S = 16, H = 128, AREA = S * S, VOL = AREA * H;
 
   // ------------------------------------------------------------------ matrices
   const M4 = GW.M4 = {
@@ -180,22 +180,22 @@
 
   const world = GW.world = {
     chunks,
-    reset(seed) {
+    reset(seed, version = 2) {
       for (const c of [...chunks.values()]) dropChunk(c);
       edits = new Map(); pending.clear(); arrived.length = 0; epoch++;
       if (!OPAQUE) buildTables();
-      gen = GW.worldgen = GW.createWorldGen(seed);
+      gen = GW.worldgen = GW.createWorldGen(seed, version);
       if (!workers.length && location.protocol !== 'file:') {
         try {
           for (let i = 0; i < 2; i++) {
-            const w = new Worker('worker.js');
+            const w = new Worker('worker.js?v=4');
             w.onmessage = (e) => { if (e.data.epoch === epoch) arrived.push(e.data); };
             w.onerror = (e) => { console.warn('World worker unavailable, generating on the main thread.', e.message); workers.forEach((v) => v.terminate()); workers = []; pending.clear(); };
             workers.push(w);
           }
         } catch { workers = []; }
       }
-      for (const w of workers) w.postMessage({ seed, epoch });
+      for (const w of workers) w.postMessage({ seed, version, epoch });
     },
     get(x, y, z) {
       if (y < 0) return GW.B.BEDROCK; if (y >= H) return 0;
@@ -224,7 +224,7 @@
       return 1;
     },
     set(x, y, z, id, silent) {
-      if (y < 1 || y >= H) return false;
+      if (y < 1 || y > H - 2) return false; // the mesh format stores heights up to 127
       const k = key(x >> 4, z >> 4), i = (x & 15) + (z & 15) * 16 + y * AREA;
       let e = edits.get(k); if (!e) edits.set(k, e = new Map());
       e.set(i, id);
@@ -465,7 +465,7 @@
   const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DArray; precision highp sampler2DShadow;
 uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uEye; uniform float uTime;
-uniform vec3 uSun, uSunCol, uAmb, uZen, uHor, uFogC; uniform float uFog, uNight, uCave, uLamp, uWet, uShadowOn, uEclipse;
+uniform vec3 uSun, uSunCol, uAmb, uZen, uHor, uFogC; uniform float uFog, uNight, uCave, uLamp, uWet, uShadowOn, uEclipse, uAlien;
 `;
   const SKY = `
 vec3 skyBase(vec3 d){
@@ -585,7 +585,7 @@ void main(){
   // stars
   vec3 ad=abs(d); vec2 sp=ad.y>ad.x&&ad.y>ad.z?d.xz/ad.y:ad.x>ad.z?d.yz/ad.x+9.:d.xy/ad.z+21.;
   vec2 g=sp*70.; vec2 id=floor(g); float r=h2(id); vec2 fp=fract(g)-.5-(vec2(h2(id+3.),h2(id+7.))-.5)*.7;
-  c+=uNight*smoothstep(.93,1.,r)*smoothstep(.16,.0,length(fp))*(.6+.4*sin(uTime*(1.+r*3.)+r*90.))*mix(vec3(.7,.85,1.),vec3(1.,.75,.9),h2(id+1.))*2.*smoothstep(-.05,.25,d.y);
+  c+=max(uNight,uAlien*.4)*smoothstep(.93,1.,r)*smoothstep(.16,.0,length(fp))*(.6+.4*sin(uTime*(1.+r*3.)+r*90.))*mix(vec3(.7,.85,1.),vec3(1.,.75,.9),h2(id+1.))*2.*smoothstep(-.05,.25,d.y);
   // the Gloam: ribbons of violet and jade light
   if(d.y>.03&&uNight>.02){ vec2 p=d.xz/(d.y+.22); float n=fbm(p*.8+vec2(uTime*.02,0.)); float band=pow(max(0.,1.-abs(sin(p.x*1.1+n*5.+uTime*.05))*1.25),2.);
     c+=uNight*band*smoothstep(.03,.4,d.y)*smoothstep(1.,.5,d.y)*mix(vec3(.05,.42,.38),vec3(.46,.10,.52),vn(p*1.4+uTime*.05))*.65; }
@@ -594,6 +594,13 @@ void main(){
   if(dot(d,s)>0.){ float R=.062; float disc=smoothstep(R,R-.004,length(u)); float bite=smoothstep(R*.94,R*.94-.004,length(u-vec2(R*(1.05-uEclipse*1.05),R*.35*(1.-uEclipse))));
     float cor=pow(max(0.,1.-length(u)/(R*3.4)),3.); vec3 sc=mix(vec3(3.4,2.3,1.2),vec3(1.1,1.25,1.7),uNight);
     c+=sc*cor*(.35+uEclipse*.7); c=mix(c,sc,disc*(1.-bite)); c=mix(c,vec3(.02,.008,.03),disc*bite*.9); }
+  // a ringed world that hangs over the strange regions
+  if(uAlien>.01){ vec3 pc=normalize(vec3(-.55,.42,-.72)), px=normalize(cross(pc,vec3(.25,1.,.1))), py=cross(px,pc); vec2 v=vec2(dot(d,px),dot(d,py)); float R=.17, l=length(v);
+    if(dot(d,pc)>0.){ vec3 n=vec3(v/R,sqrt(max(0.,1.-l*l/(R*R)))); float li=.12+.88*smoothstep(-.25,.8,dot(n,normalize(vec3(.75,.45,.35))));
+      float bands=fbm(vec2(v.y*34.+fbm(v*16.)*2.2,2.)); vec3 pcol=mix(vec3(.46,.22,.62),vec3(.98,.62,.58),bands)*li+vec3(.2,.55,.75)*pow(1.-n.z,3.)*li;
+      float disc=smoothstep(R,R-.003,l); vec2 rv=vec2(v.x*.94+v.y*.34,(v.y*.94-v.x*.34)*4.2); float rl=length(rv); float ring=smoothstep(.215,.23,rl)*smoothstep(.36,.345,rl)*(.45+.55*vn(vec2(rl*150.,1.)));
+      bool front=rv.y<0.; float al=uAlien*smoothstep(-.02,.12,d.y)*mix(.8,1.,uNight), br=mix(1.,.42,uNight); vec3 rc=vec3(.95,.82,.74)*br;
+      if(!front) c=mix(c,rc,ring*.7*al); c=mix(c,pcol*br,disc*al); if(front) c=mix(c,rc,ring*.8*al); } }
   // clouds
   if(d.y>.02){ vec2 p=d.xz/(d.y+.09)*.75+uTime*.006; float n=fbm(p*1.6); float a=smoothstep(.5,.78,n)*smoothstep(.02,.22,d.y); float lit=smoothstep(.9,.45,fbm(p*1.6+uSun.xz*.12));
     vec3 cl=mix(uHor*.8+uAmb*.25,uSunCol*.45+uAmb*.8+uHor*.3,lit); c=mix(c,cl,a*.75*(1.-uNight*.45)); }
@@ -718,7 +725,7 @@ void main(){ vec2 u=q*.5+.5; if(uWet>.5) u+=vec2(sin(u.y*18.+uTime*2.),cos(u.x*1
   const lerp = (a, b, t) => a + (b - a) * t, mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
   const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   // Sky colours from the clock.
-  sky.update = (t, fog) => {
+  sky.update = (t, fog, tint, alien = 0) => {
     const a = t * Math.PI * 2, y = Math.sin(a), day = sm(-.12, .28, y), dusk = Math.exp(-Math.pow(y / .22, 2));
     const night = 1 - sm(-.2, .1, y);
     const ecl = sky.eclipse;
@@ -730,7 +737,8 @@ void main(){ vec2 u=q*.5+.5; if(uWet>.5) u+=vec2(sin(u.y*18.+uTime*2.),cos(u.x*1
     sky.zen = mix3([.012, .012, .045], [.13, .38, .72], day).map((v, i) => (v + dusk * [.10, .02, .12][i]) * (1 - ecl * .8));
     sky.hor = mix3([.045, .035, .10], [.55, .80, .86], day).map((v, i) => (v * (1 - dusk * .35) + dusk * [.85, .30, .22][i]) * (1 - ecl * .75) + ecl * [.10, .01, .06][i]);
     sky.fog = fog.map((v, i) => v * sky.amb[i] * 1.1);
-    sky.night = night; sky.level = lerp(.20, 1, day) * (1 - ecl * .5);
+    if (tint) { const lum = lerp(.07, 1, day) * (1 - ecl * .7), k = tint[3]; sky.zen = mix3(sky.zen, [tint[0] * .55 * lum, tint[1] * .55 * lum, tint[2] * .55 * lum], k); sky.hor = mix3(sky.hor, tint.slice(0, 3).map((v) => v * lum), k * (1 - dusk * .5)); }
+    sky.alien = alien; sky.night = night; sky.level = lerp(.20, 1, day) * (1 - ecl * .5);
   };
 
   const cam = { pos: [0, 0, 0], r: [1, 0, 0], u: [0, 1, 0], b: [0, 0, 1], v: M4.create(), p: M4.create(), vp: M4.create() };
@@ -741,7 +749,7 @@ void main(){ vec2 u=q*.5+.5; if(uWet>.5) u+=vec2(sin(u.y*18.+uTime*2.),cos(u.x*1
     gl.uniform3fv(u.uEye || null, cam.pos); gl.uniform1f(u.uTime || null, GW.time.elapsed % 3600);
     const f3 = [['uSun', sky.sun], ['uSunCol', sky.sunCol], ['uAmb', sky.amb], ['uZen', sky.zen], ['uHor', sky.hor], ['uFogC', sky.fog]];
     for (const [k, v] of f3) if (u[k]) gl.uniform3fv(u[k], v);
-    const f1 = [['uFog', R.fogDist], ['uNight', sky.night], ['uCave', R.cave], ['uLamp', R.lamp], ['uWet', R.wet ? 1 : 0], ['uShadowOn', quality.shadows ? 1 : 0], ['uEclipse', sky.eclipse]];
+    const f1 = [['uFog', R.fogDist], ['uNight', sky.night], ['uCave', R.cave], ['uLamp', R.lamp], ['uWet', R.wet ? 1 : 0], ['uShadowOn', quality.shadows ? 1 : 0], ['uEclipse', sky.eclipse], ['uAlien', sky.alien || 0]];
     for (const [k, v] of f1) if (u[k]) gl.uniform1f(u[k], v);
     if (u.uTiles) gl.uniform1i(u.uTiles, 0); if (u.uShadow) gl.uniform1i(u.uShadow, 1);
   }

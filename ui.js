@@ -269,7 +269,7 @@
       <path d="M50 57 q6 -14 21 -15" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3.5" stroke-linecap="round"/>
       <g fill="none" stroke-width="6" stroke-linecap="round">
         <path d="M57 119.3 A51 51 0 0 1 57 20.7" stroke="#3a2350"/>
-        <path d="M83 119.3 A51 51 0 0 0 83 20.7" stroke="#1f3352"/>
+        <path d="M83 119.3 A51 51 0 0 0 83 20.7" stroke="#1f3352" class="gw-wind-bed"/>
         <path data-el="food" pathLength="100" d="M57 119.3 A51 51 0 0 1 57 20.7" stroke="#ffc766" stroke-dasharray="100 200"/>
         <path data-el="stamina" pathLength="100" d="M83 119.3 A51 51 0 0 0 83 20.7" stroke="#63e2c2" stroke-dasharray="100 200"/>
       </g>`);
@@ -349,6 +349,7 @@
       return n;
     });
     const tags = h('div', { class: 'gw-tags' });
+    const lessons = h('div');
     const partyCode = h('p', { class: 'gw-party-code' });
     const partyRows = h('div');
     const party = h('div', { class: 'gw-party', hidden: true }, partyCode, partyRows);
@@ -357,13 +358,13 @@
       h('div', { class: 'gw-left' },
         h('div', { class: 'gw-sky' }, dial, h('div', { class: 'gw-sky-text' }, dayText, phaseText, biomeText)), party),
       h('div', { class: 'gw-top' }, strip, boss, card),
-      objective, cross, promptEl, vitals,
+      h('div', { class: 'gw-right' }, objective, lessons), cross, promptEl, vitals,
       h('div', { class: 'gw-belt' }, heldName, hotbar), feed, buildChat());
 
     const part = (host, name) => host.querySelector(`[data-el="${name}"]`);
     hud = {
       el, hpText, dayText, phaseText, biomeText, strip, pins, compassMarks, boss, bossName, bossFill, bossTrail,
-      objective, promptEl, hotSlots, heldName, feed, card, vignette, lowHp, numberPool, tags, party, partyCode, partyRows,
+      objective, promptEl, hotSlots, heldName, feed, card, vignette, lowHp, numberPool, tags, lessons, party, partyCode, partyRows,
       orbFill: part(orb, 'fill'), food: part(orb, 'food'), stamina: part(orb, 'stamina'), vitals,
       bite: part(dial, 'bite'), rays: part(dial, 'rays'), hand: part(dial, 'hand'),
       ring: part(cross, 'ring'), ringBack: part(cross, 'ringBack'),
@@ -387,6 +388,7 @@
       if (hud.slowTimer <= 0) {
         hud.slowTimer = 0.4;
         updatePlace(p);
+        watchForLessons(p);
         refreshPins(p);
       }
       updateCompass(p);
@@ -450,6 +452,23 @@
     setStyle(hud.bossTrail, 'transform', `scaleX(${frac})`);
   }
 
+  const BIOME_LINES = {
+    jade_meadow: 'The grass leans toward the last of the light.',
+    glowcap_forest: 'Lanterns that nobody lit, on stems that nobody planted.',
+    coral_grove: 'It remembers being a sea.',
+    ember_dunes: 'The sand keeps yesterday\u2019s heat, and a few older fires.',
+    frost_spires: 'Every breath you take here stays a while.',
+    circuit_flats: 'The ground is thinking. Tread between the thoughts.',
+    skyfall_wreck: 'It fell for a hundred years and is still not finished.',
+    prism_wastes: 'Your shadow arrives in seven colours.',
+    the_shatter: 'The land let go of itself, politely, piece by piece.',
+    lumen_mire: 'The mud glows brightest where something is breathing.',
+    painted_canyon: 'Each stripe was once a shoreline.',
+    blossom_highlands: 'Petals fall upward when the wind is in the mood.',
+    sunken_isles: 'Rooftops at low tide, and bells beneath.',
+  };
+  const STRANGE_BIOMES = new Set(['circuit_flats', 'skyfall_wreck', 'prism_wastes', 'the_shatter', 'lumen_mire']);
+
   function updatePlace(p) {
     if (!GW.worldgen) return;
     const b = GW.worldgen.biomeAt(p.pos[0], p.pos[2]);
@@ -460,7 +479,9 @@
     if (b.key === hud.biomeKey || (hud.biomeKey !== null && now - hud.biomeSince < 1200)) return;
     hud.biomeKey = b.key;
     setText(hud.biomeText, b.name);
-    hud.card.replaceChildren(h('span', { text: 'You have entered' }), h('strong', { text: b.name }));
+    const line = has(BIOME_LINES, b.key) ? BIOME_LINES[b.key] : null;
+    hud.card.replaceChildren(h('span', { text: 'You have entered' }), h('strong', { text: b.name }), line ? h('em', { text: line }) : '');
+    hud.card.classList.toggle('is-strange', STRANGE_BIOMES.has(b.key));
     replay(hud.card, 'is-shown');
   }
 
@@ -546,10 +567,15 @@
       const shop = gen.menagerie && gen.menagerie();
       if (shop && shop.front) placesList.push({ kind: 'menagerie', label: 'Menagerie', x: shop.front[0], z: shop.front[2] });
     }
+    addLandmarks(gen);
     const beaten = defeatedElites();
     const seen = GW.Creatures && GW.Creatures.bestiary;
     const p = GW.player && GW.player.pos;
     for (const place of placesList) {
+      if (place.kind === 'landmark') {
+        if (!place.found && p && Math.hypot(place.x - p[0], place.z - p[2]) < 150) place.found = true;
+        place.label = place.found ? place.name : 'Strange signal';
+      }
       if (place.kind !== 'lair') continue;
       if (p && Math.hypot(place.x - p[0], place.z - p[2]) < 80) known.add(place.species);
       place.done = beaten.has(place.species);
@@ -558,6 +584,17 @@
       place.label = place.found ? ((sp && sp.name) || place.species) + (place.done ? ' (felled)' : '') : 'Unknown lair';
     }
     return placesList;
+  }
+
+  // Asked for once per world, but tolerant of a generator that has none.
+  function addLandmarks(gen) {
+    if (placesList.landmarks) return;
+    placesList.landmarks = true;
+    let list = [];
+    try { list = (gen.landmarks && gen.landmarks()) || []; } catch (e) { /* older generator */ }
+    for (const m of list) {
+      if (m && m.pos) placesList.push({ kind: 'landmark', name: String(m.name || 'Landmark'), found: false, x: m.pos[0], z: m.pos[2] });
+    }
   }
 
   const roughly = (d) => String(d < 100 ? Math.round(d) : Math.round(d / 10) * 10);
@@ -572,12 +609,15 @@
   }
 
   function refreshPins(p) {
-    const list = places().filter((pl) => !pl.done);
+    const list = places().filter((pl) => !pl.done && pl.kind !== 'landmark');
+    // The compass is narrow: only the two closest landmarks earn a pin.
+    const range = (pl) => Math.hypot(pl.x - p.pos[0], pl.z - p.pos[2]);
+    list.push(...placesList.filter((pl) => pl.kind === 'landmark' && range(pl) < 420).sort((a, b) => range(a) - range(b)).slice(0, 2));
     growPins(hud.placePins, list.length);
     hud.placePins.forEach((pin, i) => {
       const pl = pin.target = list[i] || null;
       if (!pl) { setStyle(pin.el, 'opacity', '0'); return; }
-      setAttr(pin.el, 'class', 'gw-pin gw-pin-' + pl.kind + (pl.kind === 'lair' && !pl.found ? ' is-rumour' : ''));
+      setAttr(pin.el, 'class', 'gw-pin gw-pin-' + pl.kind + ((pl.kind === 'lair' || pl.kind === 'landmark') && !pl.found ? ' is-rumour' : ''));
       setText(pin.dist, roughly(Math.hypot(pl.x - p.pos[0], pl.z - p.pos[2])));
     });
     const friends = peers().filter((f) => f.pos);
@@ -605,6 +645,13 @@
     const x = p.pos[0], z = p.pos[2], yaw = p.yaw || 0;
     for (const m of hud.compassMarks) placeOnCompass(m.el, m.angle, yaw);
     for (const pin of hud.placePins) if (pin.target) placeOnCompass(pin.el, Math.atan2(pin.target.x - x, z - pin.target.z), yaw);
+    // Where distances would print over each other, only the nearest place keeps its number.
+    const shown = [];
+    for (const pin of hud.placePins.filter((q) => q.target).sort((a, b) => Math.hypot(a.target.x - x, a.target.z - z) - Math.hypot(b.target.x - x, b.target.z - z))) {
+      const at = Math.atan2(pin.target.x - x, z - pin.target.z), clash = shown.some((o) => Math.abs(wrapAngle(at - o)) < .34);
+      setStyle(pin.dist, 'visibility', clash ? 'hidden' : 'visible');
+      if (!clash) shown.push(at);
+    }
     for (const pin of hud.peerPins) {
       const at = pin.target && pin.target.pos;
       if (at) placeOnCompass(pin.el, Math.atan2(at[0] - x, z - at[2]), yaw);
@@ -681,8 +728,58 @@
     setHidden(hud.objective, !text);
     if (text && hud.objective._msg !== text) {
       hud.objective._msg = text;
-      hud.objective.replaceChildren(h('span', { text: 'Now' }), String(text));
+      hud.objective.replaceChildren(h('span', { text: 'Now' }), h('b', { text }));
+      hud.objective.classList.remove('is-small');
       replay(hud.objective, 'is-new');
+      clearTimeout(hud.objective._timer);
+      hud.objective._timer = setTimeout(() => hud.objective.classList.add('is-small'), 8000);
+    }
+  }
+
+  // A dodge or jetpack was refused for lack of stamina.
+  let windedAt = 0;
+  function staminaFlash() {
+    if (!hud || performance.now() - windedAt < 350) return; // held buttons ask every frame
+    windedAt = performance.now();
+    replay(hud.vitals, 'is-winded');
+  }
+
+  // ----- first-time tips: each is shown once ever, one at a time
+  const LESSON_KEY = 'gloamwild.lessons';
+  const LESSONS = {
+    night: ['Night is falling', () => 'Monsters rise in the dark. Stay by lanterns or a hearth totem, or sleep in a bedroll.'],
+    eggs: ['An egg!', () => `${useButton()} it to extract the egg, then place it anywhere to hatch a new creature.`],
+    taming: ['A gentle creature', () => `Hold a Honeyfruit and ${useButton().toLowerCase()} to befriend it. Craft one from berries and a glowshroom.`],
+    gliding: ['You have a glider', () => `Leap from somewhere high and hold ${padMode ? 'A' : 'Space'} to ride the air down.`],
+  };
+  const useButton = () => (padMode ? 'Press X on' : 'Right-click');
+  let lessonsSeen = null, lessonBusy = false;
+
+  function lesson(id) {
+    if (!hud || hud.el.hidden || lessonBusy || !has(LESSONS, id)) return false;
+    if (!lessonsSeen) {
+      lessonsSeen = new Set();
+      try { for (const k of JSON.parse(localStorage.getItem(LESSON_KEY) || '[]')) lessonsSeen.add(k); } catch (e) { /* no storage, or bad data */ }
+    }
+    if (lessonsSeen.has(id)) return false;
+    lessonsSeen.add(id);
+    try { localStorage.setItem(LESSON_KEY, JSON.stringify([...lessonsSeen])); } catch (e) { /* shown once this session */ }
+    lessonBusy = true;
+    const [title, text] = LESSONS[id];
+    const el = h('div', { class: 'gw-lesson', role: 'status' }, h('strong', { text: title }), h('span', { text: text() }));
+    hud.lessons.append(el);
+    setTimeout(() => el.classList.add('is-leaving'), 9000);
+    setTimeout(() => { el.remove(); lessonBusy = false; }, 9500);
+    return true;
+  }
+
+  function watchForLessons(p) {
+    if (lessonBusy || menu || screenName) return;
+    if (GW.time && GW.time.night > 0.4 && lesson('night')) return;
+    if ((Inv.gear.charm === 'glider' || Inv.count('glider') > 0) && lesson('gliding')) return;
+    for (const c of (GW.Creatures && GW.Creatures.list) || []) {
+      if (c.dead || Math.hypot(c.x - p.pos[0], c.y - p.pos[1], c.z - p.pos[2]) > 8) continue;
+      if (c.isEgg) { if (lesson('eggs')) return; } else if (c.sp && c.sp.tameable && !c.tamed && !c.captive && lesson('taming')) return;
     }
   }
 
@@ -2041,6 +2138,136 @@
       b.ember(129, 50, 3.2, '#e9336f');
       b.stroke('#8a2456', 2.5, 113, 62, 120, 65, 127, 62);
     },
+    hoverling(b) {
+      b.oval('rgba(16,9,34,.4)', 120, 142, 34, 6);
+      b.glow('#7fe9ff', 120, 112, 34);
+      b.blob('#5cc3c9', 94, 62, 40, 32, 14, 62, 34, 92, 92, 88);
+      b.blob('#5cc3c9', 146, 62, 200, 32, 226, 62, 206, 92, 148, 88);
+      b.stroke('#c4fbf4', 3, 88, 72, 58, 58, 34, 64);
+      b.stroke('#c4fbf4', 3, 152, 72, 182, 58, 206, 64);
+      b.blob('#f1e6d6', 74, 76, 84, 26, 156, 26, 166, 76, 146, 116, 94, 116);
+      b.blob('#cdb9cf', 82, 88, 120, 102, 158, 88, 142, 116, 98, 116);
+      b.oval('#2a1f4a', 120, 66, 25, 23);
+      b.oval('#46d6e8', 120, 66, 16);
+      b.oval('#14243f', 120, 66, 8);
+      b.oval('#fff', 113, 59, 5);
+      b.stroke('#f1e6d6', 4, 120, 32, 126, 20, 138, 16);
+      b.ember(140, 15, 4, '#ff9f7f');
+      for (const x of [104, 120, 136]) b.ember(x, 110, 2.6, '#7fe9ff');
+    },
+    prismback(b) {
+      b.blob('#d79ac0', 26, 142, 34, 124, 110, 122, 176, 116, 178, 70, 206, 64, 216, 104, 200, 144);
+      b.blob('#f3c6dc', 40, 142, 110, 134, 190, 132, 190, 146, 100, 148);
+      b.stroke('#d79ac0', 5, 190, 74, 184, 56, 176, 44);
+      b.stroke('#d79ac0', 5, 202, 74, 210, 56, 212, 42);
+      b.eye(175, 41, 5);
+      b.eye(213, 39, 5);
+      const steps = [['#5b6fd8', '#8ea2ff', 46, 128, 124, 30], ['#8a5fd6', '#c09bff', 56, 98, 100, 28], ['#d765b8', '#ffa6dd', 68, 72, 74, 26], ['#ff9a78', '#ffd2a8', 80, 48, 46, 24]];
+      for (const [dark, light, x, y, w, t] of steps) {
+        b.shape(dark, x, y, x + 8, y - t, x + w - 8, y - t, x + w, y);
+        b.shape(light, x + w * 0.3, y, x + w * 0.36, y - t, x + w - 8, y - t, x + w * 0.72, y);
+      }
+      b.shape('#fff0cf', 90, 24, 103, 4, 116, 24);
+      b.stroke('#a8587f', 2, 208, 92, 201, 96, 194, 93);
+    },
+    petalwing(b) {
+      for (const k of [-1, 1]) {
+        const x = (v) => 120 + k * v;
+        b.blob('#f58bb0', x(4), 74, x(30), 8, x(92), 2, x(110), 42, x(70), 82);
+        b.blob('#ffc2d4', x(16), 66, x(40), 22, x(82), 18, x(88), 42, x(56), 68);
+        b.blob('#e8628f', x(4), 78, x(64), 78, x(92), 112, x(60), 148, x(20), 118);
+        b.blob('#ffa3b8', x(14), 86, x(56), 90, x(70), 112, x(52), 130, x(26), 110);
+        b.stroke('#fff0d8', 2, x(10), 72, x(46), 46, x(84), 30);
+        b.stroke('#fff0d8', 2, x(10), 82, x(40), 100, x(58), 124);
+        b.ember(x(76), 40, 4, '#ffd98f');
+        b.stroke('#5b3a56', 3, x(4), 48, x(14), 28, x(28), 22);
+        b.oval('#ffd98f', x(28), 22, 4);
+      }
+      b.blob('#6e4a66', 108, 54, 120, 42, 132, 54, 130, 124, 120, 138, 110, 124);
+      b.oval('#fff0d8', 120, 68, 14, 9);
+      for (const y of [88, 100, 112]) b.stroke('#a97a92', 3, 113, y, 120, y + 3, 127, y);
+      b.eye(113, 54, 4);
+      b.eye(127, 54, 4);
+    },
+    tidestrider(b) {
+      b.oval('#5fc4cf', 116, 146, 110, 10);
+      for (const [x, k] of [[82, -4], [102, 3], [130, -3], [148, 5]]) b.stroke('#2f7f92', 7, x, 92, x + k, 118, x + k * 0.4, 145);
+      for (const x of [81, 103, 129, 150]) b.oval('#b8f2ee', x, 145, 11, 3);
+      b.blob('#3f9fae', 56, 84, 30, 72, 22, 88, 44, 98, 90, 112, 154, 108, 174, 78, 130, 58, 84, 58);
+      b.blob('#ffd9a6', 70, 96, 116, 104, 160, 94, 144, 110, 90, 112);
+      b.stroke('#3f9fae', 17, 154, 84, 184, 70, 168, 42, 184, 22);
+      b.stroke('#8fe3df', 4, 158, 78, 178, 64, 164, 42, 178, 24);
+      b.blob('#3f9fae', 172, 12, 196, 6, 222, 20, 224, 32, 188, 36, 172, 28);
+      b.eye(194, 18, 4);
+      b.blob('#ff9f86', 74, 66, 84, 34, 104, 48, 118, 32, 130, 50, 146, 44, 148, 70, 110, 62);
+      for (const x of [88, 112, 136]) b.oval('#b8f2ee', x, 82, 5, 4);
+    },
+    arcsentry(b) {
+      b.shape('rgba(255,236,170,.30)', 136, 48, 240, 60, 240, 150, 196, 160);
+      for (const [x1, x2] of [[100, 54], [140, 186], [120, 122]]) {
+        b.stroke('#51506f', 9, 120, 78, x1 + (x2 - x1) * 0.7, 88, x2, 144);
+        b.oval('#8f8fb4', x1 + (x2 - x1) * 0.62, 95, 7);
+        b.oval('#33324c', x2, 145, 11, 5);
+      }
+      b.blob('#6d6c92', 80, 70, 92, 46, 148, 46, 160, 70, 146, 94, 94, 94);
+      b.blob('#9c9bc2', 88, 66, 98, 50, 142, 50, 146, 62, 116, 68);
+      b.blob('#474666', 92, 40, 102, 14, 142, 12, 162, 30, 154, 56, 106, 58);
+      b.stroke('#e2a05a', 5, 98, 76, 120, 83, 142, 76);
+      b.stroke('#474666', 4, 108, 18, 98, 8, 94, 2);
+      b.ember(94, 5, 3.5, '#ff6f61');
+      b.oval('#c9c8e6', 141, 36, 17);
+      b.glow('#ffe9a6', 143, 37, 40);
+      b.oval('#ffe9a6', 143, 37, 12);
+      b.oval('#fffdf0', 143, 37, 6);
+    },
+    nullshade(b) {
+      b.glow('#8f7bff', 120, 78, 84);
+      b.shape('#0b0620', 120, 4, 176, 48, 158, 92, 184, 146, 126, 122, 70, 150, 84, 92, 60, 46);
+      b.shape('#1d1350', 120, 4, 176, 48, 126, 62);
+      b.shape('#2b1c6b', 60, 46, 120, 4, 126, 62, 84, 92);
+      b.shape('#150d3a', 126, 62, 158, 92, 184, 146, 126, 122);
+      b.shape('#23175c', 84, 92, 126, 62, 126, 122, 70, 150);
+      for (const e of [[120, 4, 176, 48], [176, 48, 158, 92], [158, 92, 184, 146], [184, 146, 126, 122], [126, 122, 70, 150], [70, 150, 84, 92], [84, 92, 60, 46], [60, 46, 120, 4], [126, 62, 120, 4], [126, 62, 84, 92], [126, 62, 158, 92], [126, 62, 126, 122]]) b.stroke('#a493ff', 1.8, ...e);
+      for (const [x, y, r] of [[96, 40, 1.6], [110, 26, 1], [142, 38, 1.8], [156, 52, 1], [92, 62, 1.2], [104, 98, 1.9], [90, 126, 1.2], [116, 84, 1], [140, 84, 1.5], [150, 116, 1.9], [166, 130, 1], [136, 108, 1], [112, 114, 1.2], [130, 28, 1.1]]) b.oval('#fff', x, y, r);
+      b.ember(106, 66, 4.5, '#e7dcff');
+      b.ember(142, 66, 4.5, '#e7dcff');
+    },
+    sporehulk(b) {
+      b.glow('#b9f25a', 120, 84, 92);
+      b.blob('#33502f', 84, 104, 112, 100, 112, 152, 74, 152);
+      b.blob('#33502f', 128, 100, 158, 104, 168, 152, 128, 152);
+      b.blob('#2b4429', 78, 52, 26, 58, 14, 110, 20, 148, 62, 148, 64, 104, 90, 86);
+      b.blob('#2b4429', 162, 52, 214, 58, 226, 110, 220, 148, 178, 148, 176, 104, 150, 86);
+      b.blob('#456b3a', 54, 74, 74, 18, 166, 18, 186, 74, 164, 126, 76, 126);
+      b.blob('#6f9a48', 72, 44, 92, 20, 150, 20, 160, 40, 116, 48);
+      for (const [x, y, s] of [[78, 34, 0.9], [106, 22, 1.2], [140, 22, 1], [164, 38, 0.8]]) {
+        b.stroke('#e3efb4', 5 * s, x, y + 6, x, y - 6 * s);
+        b.blob('#d5f56c', x - 13 * s, y - 3 * s, x, y - 20 * s, x + 13 * s, y - 3 * s);
+      }
+      for (const [x, y, r] of [[84, 92, 7], [156, 94, 8], [120, 108, 6], [36, 116, 5], [204, 112, 6]]) b.ember(x, y, r, '#c8f560');
+      b.shape('#1b2c1d', 92, 78, 148, 78, 138, 92, 102, 92);
+      for (const x of [102, 114, 126, 138]) b.shape('#f3f7cf', x - 4, 78, x + 4, 78, x, 86);
+      b.ember(104, 62, 5, '#fff07a');
+      b.ember(136, 62, 5, '#fff07a');
+    },
+    prism_stalker(b) {
+      const ghost = 'rgba(214,232,255,.13)';
+      b.blob(ghost, 30, 96, 60, 66, 130, 62, 172, 72, 170, 104, 110, 112, 60, 116);
+      b.blob(ghost, 150, 76, 184, 48, 220, 74, 226, 94, 178, 104);
+      const hues = ['#ff8fb8', '#ffd27a', '#8ff0c6', '#7fc9ff', '#c49bff'];
+      const trace = (i, w, ...p) => b.stroke(hues[i % 5], w, ...p);
+      trace(3, 3, 14, 78, 34, 98, 62, 74);
+      trace(4, 3, 62, 74, 104, 58, 146, 68);
+      trace(0, 3, 146, 68, 160, 54, 184, 54);
+      trace(1, 3, 184, 54, 214, 66, 226, 90);
+      trace(2, 3, 226, 90, 200, 102, 174, 98);
+      trace(1, 2.5, 66, 108, 116, 104, 160, 100);
+      [[70, 100, 54, 122, 68, 146], [92, 104, 100, 126, 88, 146], [138, 102, 128, 124, 142, 146], [160, 98, 172, 122, 162, 146]].forEach((p, i) => trace(i, 3, ...p));
+      for (const [i, x] of [[0, 78], [2, 100], [3, 122]]) b.shape(hues[i] + '66', x - 9, 66, x + 4, 38, x + 11, 64);
+      trace(4, 2.5, 168, 56, 162, 34, 180, 52);
+      for (const x of [196, 206, 216]) b.shape('rgba(255,255,255,.75)', x - 3, 91, x + 3, 91, x, 100);
+      b.ember(196, 74, 4, '#ffffff');
+    },
     vorrakai(b) {
       b.glow('#ffb04a', 86, 78, 78);
       b.oval('#ffd27a', 86, 78, 34);
@@ -2100,10 +2327,12 @@
   // The world is sampled in square tiles of cells, a few milliseconds per frame, and kept for next time.
   const CELL = 3; // screen pixels per sample
   const TILE = 32; // samples per tile side
-  const ZOOMS = [1, 2, 4, 8]; // blocks per sample
+  const ZOOMS = [1, 2, 4, 8, 16]; // blocks per sample
   const MAP_COLOURS = {
     jade_meadow: [74, 168, 132], glowcap_forest: [98, 82, 168], coral_grove: [222, 118, 128],
     ember_dunes: [224, 158, 92], frost_spires: [196, 216, 240],
+    circuit_flats: [38, 122, 142], skyfall_wreck: [124, 116, 134], prism_wastes: [206, 150, 232], the_shatter: [84, 62, 122],
+    lumen_mire: [92, 152, 64], painted_canyon: [198, 96, 70], blossom_highlands: [244, 172, 200], sunken_isles: [128, 210, 190],
   };
   let mapTiles = new Map(), mapTilesFor = null, mapZoom = 2;
 
@@ -2113,7 +2342,7 @@
     if (!tile) {
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = TILE;
-      tile = { canvas, g: canvas.getContext('2d'), step, tx, tz, row: 0, prev: null };
+      tile = { canvas, g: canvas.getContext('2d'), step, tx, tz, row: 0, prev: null, biomes: new Map() };
       mapTiles.set(key, tile);
       if (mapTiles.size > 900) mapTiles.delete(mapTiles.keys().next().value);
     }
@@ -2141,6 +2370,7 @@
       } else {
         const biome = gen.biomeAt(x0 + i * step, z);
         const base = MAP_COLOURS[biome.key] || (biome.fog || [0.5, 0.5, 0.6]).map((v) => v * 220);
+        if (!tile.biomes.has(biome.key)) tile.biomes.set(biome.key, { name: biome.name, base });
         const slope = ((y - heights[i]) + (y - north[i + 1])) / step;
         let light = 0.78 + clamp(slope * 0.16, -0.34, 0.34) + clamp((y - sea) / 60, 0, 1) * 0.36;
         // Ink a contour wherever the land crosses a height band.
@@ -2168,6 +2398,20 @@
     const canvas = h('canvas', { class: 'gw-map', tabindex: 0, role: 'img', 'aria-label': 'Map of the land around you. Arrow keys move it, plus and minus zoom.' });
     const g = canvas.getContext('2d');
     const readout = h('span', { class: 'gw-map-read' });
+    const legend = h('div', { class: 'gw-legend', 'aria-label': 'Biomes in view' });
+    let legendSig = '';
+    const drawLegend = (visible) => {
+      const inView = new Map();
+      for (const t of visible) for (const [key, b] of t.biomes) inView.set(key, b);
+      const keys = [...inView.keys()].sort();
+      if (keys.join() === legendSig) return;
+      legendSig = keys.join();
+      legend.replaceChildren(...keys.map((key) => {
+        const swatch = h('i');
+        swatch.style.background = `rgb(${inView.get(key).base.map(Math.round).join()})`;
+        return h('span', {}, swatch, inView.get(key).name);
+      }));
+    };
     const spawn = GW.worldgen.spawn && GW.worldgen.spawn();
     let cx = p.pos[0], cz = p.pos[2], dirty = true, dragging = null, drawnAt = 0;
 
@@ -2194,7 +2438,7 @@
       else if (e.key === '-') zoom(1);
     });
 
-    body.append(h('div', { class: 'gw-map-wrap' }, canvas),
+    body.append(h('div', { class: 'gw-map-wrap' }, canvas), legend,
       h('div', { class: 'gw-map-bar' }, button('Closer', () => zoom(-1), 'small'), button('Farther', () => zoom(1), 'small'), button('Find me', recentre, 'small'), readout));
 
     function label(text, x, y, colour) {
@@ -2255,8 +2499,8 @@
       }
       for (const pl of places()) {
         const [x, y] = edge(pl.x, pl.z);
-        const colour = pl.kind === 'altar' ? '#ffc766' : pl.kind === 'menagerie' ? '#d3b0ff' : pl.done ? '#a99cc4' : '#ff7f6b';
-        dot(x, y, colour, pl.found || pl.kind !== 'lair' ? 7 : 5);
+        const colour = pl.kind === 'altar' ? '#ffc766' : pl.kind === 'menagerie' ? '#d3b0ff' : pl.kind === 'landmark' ? '#7fe9ff' : pl.done ? '#a99cc4' : '#ff7f6b';
+        dot(x, y, colour, pl.kind === 'landmark' ? (pl.found ? 5 : 4) : pl.found || pl.kind !== 'lair' ? 7 : 5);
         label(pl.label, x, y - 13, colour);
       }
       for (const f of peers()) {
@@ -2290,7 +2534,7 @@
         while (t.row < TILE && performance.now() < now + 6) { paintTileRow(t); dirty = true; }
         if (performance.now() >= now + 6) break;
       }
-      if (dirty) { dirty = false; drawnAt = now; draw(visible, w, ht, toScreen); }
+      if (dirty) { dirty = false; drawnAt = now; draw(visible, w, ht, toScreen); drawLegend(visible); }
     };
   }
 
@@ -2684,7 +2928,7 @@
 
   GW.UI = {
     init, update, open, show, toast, pickup, damageFlash, damageNumber, prompt, mining, setObjective,
-    nameTags, chat, openChat, pad, setPadMode,
+    staminaFlash, lesson, nameTags, chat, openChat, pad, setPadMode,
     close() { closeMenu(); closeChat(); },
     isOpen: () => !!menu || chatOpen,
     controls: CONTROLS, // edit these rows if the real keys differ

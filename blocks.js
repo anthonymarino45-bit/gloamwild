@@ -617,6 +617,116 @@
     p.blob(16, 20, 5, 6.4, '#1c4450'); p.blob(16, 20, 4, 5.4, '#ffe9c0'); p.blob(14.6, 18, 1, 1, '#ec6b84'); p.blob(17.8, 21, 1.2, 1.2, '#7a58d8'); p.blob(15, 23, 0.9, 0.9, '#2fa89c');
   });
 
+  // World version 2: strange lands ------------------------------------
+  const setRGB = (p, x, y, c) => p.rgb.set(asRGB(c), (y * TS + x) * 3);
+  /** A neon line with a soft halo. */
+  const neon = (p, pts, halo, core, w = 1.3) => {
+    for (const [width, colour, a] of [[w + 3.4, halo, 0.35], [w + 1.2, halo, 0.8], [w, core, 1]]) for (let i = 1; i < pts.length; i++) p.stroke(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], width, width, colour, colour, a);
+  };
+  const paintPlate = (p) => p.cells([[8, 8], [24, 8], [0, 24], [16, 24]], (x, y, edge, id, dx, dy) => {
+    const l = (-dx - dy * 1.4) * 1.1 + p.noise(x, y, 8) * 7;
+    let c = ramp(['#1b2140', '#262e52', '#303a63'], [0.2, 0.7, 0.5, 0.35][id] + p.fbm(x, y, 3) * 0.3); c = [c[0] + l, c[1] + l, c[2] + l];
+    setRGB(p, x, y, edge < 1.2 ? '#0d1024' : edge < 2.4 && dx + dy < 0 ? mix(c, [140, 170, 230], 0.35) : c);
+  });
+  tile('circuit_plate', 0, paintPlate);
+  const traceTile = (halo, core) => (p) => {
+    paintPlate(p);
+    neon(p, [[0, 16], [9, 16], [14, 10], [22, 10], [26, 16], [32, 16]], halo, core); neon(p, [[16, 0], [16, 5], [16, 10]], halo, core); neon(p, [[9, 16], [16, 25], [16, 32]], halo, core);
+    for (const [x, y] of [[16, 10], [9, 16], [24, 24]]) { p.blob(x, y, 2.7, 2.7, halo); p.blob(x, y, 1.5, 1.5, '#ffffff'); } neon(p, [[24, 24], [26, 16]], halo, core, 0.9);
+  };
+  tile('trace_cyan', 1, traceTile('#1398c4', '#8ffcff')); tile('trace_magenta', 1, traceTile('#c0209a', '#ffa0f0'));
+  tile('data_panel', 0.95, (p) => {
+    p.fill((x, y) => ramp(['#10142c', '#1a2144'], p.noise(x, y, 4))); p.wrap = false;
+    for (let i = 0; i < 32; i++) for (const e of [0, 31]) { p.px(i, e, '#3a4674'); p.px(e, i, '#3a4674'); }
+    for (let row = 0; row < 6; row++) { // stacked readouts, each a different pulse
+      let x = 3; const y = 3 + row * 4.7, c = p.pick(['#5ff4ff', '#ff7ae4', '#8affb0', '#5ff4ff']);
+      while (x < 28) { const l = p.range(1, 6); if (p.rand() < 0.72) for (let k = 0; k < l && x + k < 29; k++) { p.px(x + k, y, c); p.px(x + k, y + 1, c, 0.6); } x += l + 1.5; }
+    }
+  });
+  tile('alloy', 0, (p) => {
+    p.fill((x, y) => ramp(['#7f8fae', '#a4b4cc', '#c8d6e4'], p.noise(x, y, 2, 12) * 0.6 + (1 - y / 32) * 0.35));
+    for (const e of [0, 16]) for (let i = 0; i < 32; i++) { p.px(i, e, '#4b5878'); p.px(i, e + 1, '#e4eef6', 0.6); } for (let i = 0; i < 16; i++) { p.px(10, i, '#4b5878'); p.px(24, i + 16, '#4b5878'); }
+    for (const [x, y] of [[4, 5], [16, 5], [28, 5], [4, 21], [18, 21], [29, 21]]) p.blob(x, y, 1, 1, '#55668a');
+  });
+  tile('rustsoil', 0, (p) => {
+    p.fill((x, y) => ramp(['#74382f', '#9a5038', '#b96b45'], p.fbm(x, y, 3) * 1.15));
+    for (let i = 0; i < 10; i++) { const x = p.range(0, 32), y = p.range(0, 32); p.stroke(x, y, x + p.range(5, 12), y + p.range(-2, 3), 1.6, 0.6, '#5c2b30', '#9a5038', 0.5, 2); }
+    for (let i = 0; i < 9; i++) { const x = p.range(0, 32), y = p.range(0, 32); p.blob(x, y, 1.3, 0.9, '#5d6b80'); p.px(x, y - 1, '#b8c6d4'); }
+  });
+  const paintHull = (p, striped) => {
+    p.fill((x, y) => ramp(['#8e98a8', '#b3bcc6', '#d3d8da'], p.fbm(x, y, 2) * 0.8 + (16 - y) / 90));
+    for (const [x0, y0, x1, y1] of [[0, 0, 32, 0], [0, 19, 32, 19], [12, 0, 12, 19], [23, 19, 23, 32], [0, 0, 0, 19]]) { p.stroke(x0, y0, x1, y1, 1.1, 1.1, '#4d566a'); p.stroke(x0 + 1, y0 + 1, x1 + 1, y1 + 1, 0.8, 0.8, '#eef2f0', '#eef2f0', 0.5); }
+    if (!striped) return;
+    p.stroke(0, 23.5, 32, 23.5, 3, 3, '#e08838'); for (let x = 2; x < 34; x += 6) p.stroke(x, 25, x + 2, 22, 1.5, 1.5, '#4d3a40');
+  };
+  tile('hull_plate', 0, (p) => paintHull(p, false));
+  tile('hull_rust', 0, (p) => {
+    paintHull(p, true);
+    for (let i = 0; i < 9; i++) { const x = p.range(0, 32), y = p.range(0, 32), l = p.range(5, 14); p.blob(x, y, p.range(2, 5), p.range(1.5, 3.4), '#9c4a30', 0.9, 0.2); p.stroke(x, y, x + p.range(-1, 1), y + l, 2.4, 0.7, '#8a3c2c', '#c07048', 0.7); p.blob(x, y, 1.4, 1, '#43222c'); }
+  });
+  tile('reactor', 1, (p) => {
+    p.fill((x, y) => { const d = Math.hypot(x - 15.5, y - 15.5), a = Math.atan2(y - 15.5, x - 15.5); return ramp(['#ffffff', '#b8fff0', '#38e8c8', '#128a98', '#123a58'], d / 19 + Math.sin(a * 6 + d * 0.7) * 0.07); }); p.wrap = false;
+    for (const e of [1, 30.5]) { p.stroke(0, e, 32, e, 3, 3, '#3a4664'); p.stroke(e, 0, e, 32, 3, 3, '#3a4664'); } for (const [x, y] of [[2, 2], [30, 2], [2, 30], [30, 30]]) p.blob(x, y, 2, 2, '#e08838');
+  });
+  tile('hull_light', 1, (p) => { p.fill('#59657e'); p.wrap = false; p.stroke(5, 16, 27, 16, 15, 15, '#3c465e'); p.stroke(6, 16, 26, 16, 10, 10, '#ffd9a0'); p.stroke(7, 16, 25, 16, 6, 6, '#fffbe8'); for (let x = 9; x < 26; x += 5) p.stroke(x, 10, x, 22, 1, 1, '#8c7a78'); });
+  tile('prism_top', 0.15, (p) => {
+    const hues = ['#ffd0ec', '#d8ccff', '#bfe8ff', '#c8ffe8', '#fff2c4'];
+    p.fill((x, y) => { const d = Math.max(Math.abs(x - 15.5), Math.abs((x - 15.5) * 0.5 + (y - 15.5) * 0.866), Math.abs((x - 15.5) * 0.5 - (y - 15.5) * 0.866)); return d > 13.4 ? ramp(['#a9a3d8', '#c4c0ea'], p.noise(x, y, 8)) : d > 12 ? '#ffffff' : ramp(hues, (d / 12 + p.noise(x, y, 2) * 0.6) % 1); });
+  });
+  tile('prism_side', 0.15, (p) => {
+    const hues = ['#b8a4ee', '#8fc0f0', '#a4ead8', '#f6e4b4', '#f4b4d8', '#b8a4ee'];
+    p.fill((x, y) => { const f = Math.floor(x / 8), c = ramp(hues, mod(y / 32 + f * 0.27 + p.noise(x, y, 4) * 0.16, 1)), k = x % 8; return k < 1 ? mix(c, [80, 70, 150], 0.55) : k < 2.4 ? mix(c, [255, 255, 255], 0.55) : mix(c, [70, 80, 160], k > 6 ? 0.25 : 0.08); });
+  });
+  tile('prism_crystal', 0.9, (p) => {
+    const pts = p.scatter(8), hues = ['#ff8fd0', '#a48cff', '#6cd8ff', '#8cffd0', '#ffe890'];
+    p.cells(pts, (x, y, edge, id, dx, dy) => setRGB(p, x, y, edge < 0.9 ? '#ffffff' : mix(asRGB(hues[id % 5]), dx - dy > 0 ? [255, 255, 255] : [90, 60, 190], dx - dy > 0 ? 0.35 : 0.22)));
+  });
+  const starField = (p, n) => { for (let i = 0; i < n; i++) p.px(p.range(0, 32), p.range(0, 32), p.pick(['#ffffff', '#c8b0ff', '#8cd8ff', '#ffc0ec'])); star(p, 7, 9, '#a890ff'); star(p, 22, 23, '#80c8ff'); };
+  const paintVoid = (p) => { p.fill((x, y) => ramp(['#110a24', '#22133f', '#3d1f62', '#1b1036'], p.fbm(x, y, 2) * 1.3 - 0.15)); for (let i = 0; i < 3; i++) p.stroke(p.range(0, 32), p.range(0, 32), p.range(0, 32), p.range(0, 32), 1, 0.6, '#7a40b0', '#3d1f62', 0.6, 3); };
+  tile('voidstone', 0.8, (p) => { paintVoid(p); starField(p, 15); });
+  tile('voidturf_top', 0.45, (p) => { p.fill((x, y) => ramp(['#3a1c60', '#54298a', '#7440aa'], p.fbm(x, y, 4))); for (let i = 0; i < 44; i++) { const x = p.range(0, 32), y = p.range(0, 32); p.stroke(x, y, x + p.range(-3, 3), y - p.range(2, 5), 1.7, 0.6, '#4a2480', p.pick(['#a868e0', '#8850c8', '#d49cff']), 0.8); } for (let i = 0; i < 6; i++) p.px(p.range(0, 32), p.range(0, 32), '#ffe0ff'); });
+  tile('voidturf_side', 0.6, (p) => { paintVoid(p); starField(p, 8); for (let x = 0; x < 32; x++) { const l = 4 + p.noise(x, 0, 8) * 7; for (let y = 0; y < l; y++) p.px(x, y, ramp(['#8a50c4', '#4c2580'], y / l)); } });
+  tile('void_strand', 0.9, (p) => { p.clear(); for (const [x, b] of [[8, 2.6], [17, -2], [25, 2.2]]) for (let y = 0; y < 32; y++) { const sx = x + Math.sin((y / TS) * Math.PI * 2) * b; p.blob(sx, y + 0.5, 0.9, 0.9, y % 8 < 5 ? '#6a38a8' : '#a470e8'); if (y % 8 === 6) { p.blob(sx, y, 1.9, 1.9, '#c8a0ff'); p.px(sx, y, '#ffffff'); } } });
+  tile('lumen_moss', 0.5, (p) => {
+    p.fill((x, y) => ramp(['#123f52', '#1a5f66', '#2a8474'], p.fbm(x, y, 4) * 1.1));
+    for (let i = 0; i < 26; i++) { const x = p.range(0, 32), y = p.range(0, 32), r = p.range(1.2, 2.8); p.blob(x, y + 0.6, r, r * 0.8, '#0f3448', 0.6); p.blob(x, y, r, r * 0.75, ramp(['#1f6f70', '#3ba686'], i / 26), 0.85); }
+    for (let i = 0; i < 9; i++) { const x = p.range(0, 32), y = p.range(0, 32); p.blob(x, y, 1.7, 1.7, '#3cc8a0', 0.4, 0.7); p.px(x, y, '#d4ffb0'); }
+  });
+  tile('lumen_silt', 0.75, (p) => p.fill((x, y) => { const w = (Math.sin((x / TS) * Math.PI * 4 + p.noise(x, y, 3) * 6) + Math.sin((y / TS) * Math.PI * 4 + p.noise(x, y, 3, 3, 8) * 6) + 2) / 4; return ramp(['#0f5a6c', '#1b9a94', '#5ce8b4', '#d8ffc0'], w * w * 1.15); }));
+  tile('tube_side', 0.55, (p) => {
+    p.fill((x, y) => { const k = (x % 16) / 16, l = Math.sin(k * Math.PI); return ramp(['#3a2c78', '#6450b8', '#9c8ae8'], l * 0.85 + p.noise(x, y, 4) * 0.2); });
+    for (const y of [2, 13, 24]) for (let x = 0; x < 32; x++) { p.px(x, y, '#2a1f5c'); p.px(x, y + 1, '#c0b0ff', 0.7); } for (const [x, y] of [[8, 8], [24, 8], [8, 19], [24, 19], [8, 29], [24, 29]]) { p.blob(x, y, 2.6, 2.6, '#38c8c0', 0.8); p.blob(x, y, 1.3, 1.3, '#d8fff0'); }
+  });
+  tile('tube_top', 0.7, (p) => { p.fill('#4a3a94'); for (const [x, y] of [[8, 8], [24, 8], [8, 24], [24, 24]]) { p.blob(x, y, 7.4, 7.4, '#9c8ae8'); p.blob(x, y, 5.4, 5.4, '#2a1f5c'); p.blob(x, y, 3.4, 3.4, '#38c8c0'); p.blob(x, y, 1.6, 1.6, '#e0fff4'); } });
+  tile('pod_bulb', 0.95, (p) => {
+    p.fill((x, y) => ramp(['#e8ffb0', '#a4f078', '#4cc88c', '#1f8480'], Math.hypot(((x + 16) % 32) - 15.5, y - 15.5) / 20 + p.noise(x, y, 4) * 0.15));
+    for (let i = 0; i < 6; i++) p.stroke(i * 5.4, 0, i * 5.4 + 1, 32, 1, 0.8, '#1f8480', '#2fa088', 0.6, i % 2 ? 2 : -2); for (let i = 0; i < 8; i++) p.blob(p.range(0, 32), p.range(0, 32), 1.2, 1.2, '#fbffd8');
+  });
+  tile('bubble', 0.8, (p) => {
+    p.clear(); p.wrap = false;
+    for (let i = 0; i < 90; i++) { const a = (i / 90) * 6.283; p.blob(16 + Math.cos(a) * 14, 16 + Math.sin(a) * 14, 1, 1, ramp(['#8cf8ff', '#ffb0f0', '#fff4a0', '#8cf8ff'], i / 90)); }
+    p.stroke(8, 13, 14, 7, 2.2, 1.2, '#ffffff', '#ffffff', 1, 1.5); p.blob(22, 23, 1.6, 1.1, '#d8ffff');
+  });
+  tile('lumen_reed', 1, plant((p) => { for (const [x, y, b] of [[6, 9, -2], [12, 3, 1], [19, 6, -1], [26, 11, 2]]) { p.stroke(x, 32, x + b, y + 3, 2, 1.2, '#1f6f70', '#48c49c', 1, b); p.blob(x + b, y + 1, 2.7, 3.6, '#6ce8a0'); p.blob(x + b, y, 1.4, 2, '#f4ffd0'); } }));
+  const strata = (stops, line) => (p) => {
+    p.fill((x, y) => ramp(stops, p.noise(x, y, 2, 14) * 0.6 + p.fbm(x, y, 3, 5) * 0.45));
+    for (const y of [4, 12, 19, 27]) for (let x = 0; x < 32; x++) { const yy = y + Math.sin((x / TS) * Math.PI * 2 + y) * 1.3 + p.noise(x, y, 5) * 1.5; p.px(x, yy, line, 0.55); p.px(x, yy + 1, '#ffffff', 0.13); }
+  };
+  tile('strata_rose', 0, strata(['#a84a5c', '#c9666c', '#e08a82'], '#7c3050')); tile('strata_ochre', 0, strata(['#c07c38', '#dc9c4c', '#f2bd6c'], '#935030'));
+  tile('strata_cream', 0, strata(['#dcc09c', '#efdcb8', '#fbf0d8'], '#b88e74')); tile('strata_plum', 0, strata(['#5e3a6e', '#7a5088', '#9870a4'], '#40264e'));
+  tile('canyon_agave', 0.2, plant((p) => { for (let i = 0; i < 11; i++) { const a = -Math.PI + (i / 10) * Math.PI; p.stroke(16, 31, 16 + Math.cos(a) * 13, 30 + Math.sin(a) * 15, 3.4, 0.7, '#2f7f80', i % 2 ? '#8fd8b8' : '#62b8a4'); } p.stroke(16, 26, 17, 5, 1.8, 1.2, '#a8604c', '#e08a5c'); for (let y = 3; y < 13; y += 3) { p.blob(14.6, y + 1, 1.8, 1.3, '#ffd25c'); p.blob(19, y, 1.8, 1.3, '#ff9450'); } }));
+  tile('blossom_leaves', 0.15, (p) => paintLeaves(p, '#c886a8', '#f2bcd0', '#ffe6ea', '#fffbe0'));
+  tile('blossom_log', 0, (p) => paintBark(p, ['#6e5f6c', '#a08e92', '#cfc0b8'], '#f2e8da', '#7cc0a0')); tile('blossom_log_top', 0, (p) => paintRings(p, '#7a6a76', '#f4dfd0', '#d8b0a8'));
+  tile('blossom_strand', 0.35, (p) => { p.clear(); for (const [x, b] of [[5, 1.5], [12, -2], [20, 2], [27, -1.5]]) for (let y = 0; y < 32; y++) { const sx = x + Math.sin((y / TS) * Math.PI * 2) * b; p.blob(sx, y + 0.5, 0.8, 0.8, '#a4c890'); if (y % 4 === (x % 3)) { p.blob(sx - 1.2, y, 1.7, 1.4, '#ffd4e2'); p.blob(sx + 1.3, y + 1.4, 1.5, 1.3, '#f8a8c8'); } } });
+  tile('petalcup', 0.3, plant((p) => { for (const [x, tx, ty] of [[14, 7, 16], [17, 24, 14], [16, 15, 7]]) { p.stroke(x, 32, tx, ty, 1.6, 1.2, '#3f8f5c', '#8cd080', 1, 1); for (let i = -2; i <= 2; i++) p.stroke(tx, ty + 1, tx + i * 2.4, ty - 5 + Math.abs(i), 2.8, 1.2, '#f088b4', i % 2 ? '#ffd8e6' : '#fff4ee'); p.blob(tx, ty - 1, 1.3, 1.3, '#ffe27c'); } }));
+  tile('white_sand', 0, (p) => { paintRipples(p, ['#b3a4a2', '#cdbfb8', '#ddd2c8'], 2, '#a8dcd4'); p.blob(9, 22, 1.7, 1.2, '#ffb8a8'); p.px(9, 21, '#ffffff'); });
+  tile('palm_log', 0, (p) => { p.fill((x, y) => ramp(['#8a6248', '#b08860', '#d4b084'], p.noise(x, y, 8, 4) * 0.7 + ((y % 8) / 8) * 0.3)); for (let y = 0; y < 32; y += 8) for (let x = 0; x < 32; x++) { const yy = y + Math.abs((x % 11) - 5) * 0.5; p.px(x, yy, '#5c3e3c'); p.px(x, yy + 1, '#ecd0a0', 0.55); } });
+  tile('palm_leaves', 0, (p) => paintLeaves(p, '#1c7c60', '#46b46c', '#aee880', '#f4ffb4', 'fan'));
+  tile('shellflower', 0.25, plant((p) => { for (const [x, y, r] of [[9, 25, 5.5], [23, 26, 4.6], [16, 16, 6.6]]) { p.stroke(x, 32, x, y, 2, 1.4, '#2f9088', '#7cd8b8'); for (let i = -3; i <= 3; i++) p.stroke(x, y + 1, x + Math.sin(i * 0.42) * r, y - Math.cos(i * 0.42) * r, 1.4, 2.2, '#f49c84', i % 2 ? '#fff0e0' : '#ffc4b0'); p.blob(x, y, 1.6, 1.4, '#ffffff'); } }));
+  tile('fibergrass', 1, plant((p) => { for (let i = 0; i < 11; i++) { const x = 5 + i * 2.1, tx = x + p.range(-6, 6), y = p.range(5, 18), c = p.pick(['#5ff4ff', '#ff7ae4', '#8affb0']); p.stroke(x, 32, tx, y, 1.1, 0.8, '#26305c', '#4a5a9c', 1, 1.5); p.blob(tx, y, 1.3, 1.3, c); p.px(tx, y, '#ffffff'); } }));
+  tile('rustbrush', 0, plant((p) => { for (let i = 0; i < 15; i++) { const x = p.range(12, 20), tx = p.range(2, 30), y = p.range(8, 22); p.stroke(x, 32, tx, y, 1.6, 0.6, '#5c2f38', p.pick(['#c87848', '#9a5a48', '#e0a060']), 1, 1.5); } for (const [x, y] of [[7, 12], [17, 8], [25, 14]]) p.blob(x, y, 1.6, 1.3, '#7cc0b0'); }));
+  tile('prism_sprig', 0.9, plant((p) => { for (const [x, tx, ty, w, a, b] of [[12, 7, 14, 4, '#a48cff', '#e4dcff'], [20, 26, 12, 4, '#6cd8ff', '#e0faff'], [16, 16, 4, 5.4, '#ff8fd0', '#ffe8f6']]) { p.stroke(x, 32, tx, ty, w, 0.8, a, b); p.stroke(x - 0.8, 30, tx - 0.4, ty + 4, 1, 0.6, '#ffffff'); } }));
+
   let tileCache = null;
   GW.makeTiles = () => {
     if (!tileCache) tileCache = tileDefs.map((def, i) => { const p = new Painter(i + 3); def.paint(p); return p.toCanvas(); });
@@ -711,12 +821,50 @@
   block('HALL_FLOOR', 'Hall Floor', { ...fixture, tiles: 'hall_floor', color: '#2b6d7c' });
   block('HALL_WALL', 'Hall Timber', { ...fixture, sound: 'wood', tiles: 'hall_wall', color: '#383479' });
 
+  // World version 2. Always append here: saved worlds store block ids.
+  const ore = (key, n, more) => ({ drop: [key, n], ...(more ? { extra: more } : {}) });
+  block('CIRCUIT_PLATE', 'Circuit Plate', { ...pick, hard: 3.2, tier: 1, tiles: 'circuit_plate', color: '#262e52', desc: 'Dark hexagonal plating. Nobody remembers laying it.' });
+  block('TRACE_CYAN', 'Cyan Trace', { ...pick, hard: 3, tier: 1, light: 7, glow: 0.9, sound: 'glass', tiles: 'trace_cyan', color: '#5ff4ff', desc: 'A line of light still carrying a message.' });
+  block('TRACE_MAGENTA', 'Magenta Trace', { ...pick, hard: 3, tier: 1, light: 7, glow: 0.9, sound: 'glass', tiles: 'trace_magenta', color: '#ff7ae4', desc: 'The reply, perhaps.' });
+  block('DATA_PANEL', 'Data Panel', { ...pick, hard: 4, tier: 2, light: 5, glow: 0.8, sound: 'glass', ...ore('circuit_chip', 1), tiles: ['circuit_plate', 'data_panel', 'circuit_plate'], color: '#5ff4ff' });
+  block('ALLOY', 'Pale Alloy', { ...pick, hard: 4, tier: 2, tiles: 'alloy', color: '#a4b4cc', desc: 'Light, cool and quietly perfect.' });
+  block('RUST_SOIL', 'Rust Soil', { ...shovel, hard: 0.7, tiles: 'rustsoil', color: '#9a5038', desc: 'More starship than dirt, by weight.' });
+  block('HULL_PLATE', 'Hull Plate', { ...pick, hard: 4.4, tier: 2, tiles: 'hull_plate', color: '#b3bcc6', desc: 'It crossed the dark between suns.' });
+  block('HULL_RUST', 'Rusted Hull', { ...pick, hard: 3.4, tier: 1, extra: ['circuit_chip', 1, 0.08], tiles: 'hull_rust', color: '#9c5a42', desc: 'Scorched, scarred, still standing.' });
+  block('REACTOR', 'Reactor Core', { ...pick, hard: 8, tier: 3, light: 15, glow: 1, sound: 'glass', ...ore('energy_cell', 6), tiles: 'reactor', color: '#38e8c8' });
+  block('HULL_LIGHT', 'Hull Light', { ...pick, hard: 1.5, tier: 0, light: 13, glow: 1, sound: 'glass', tiles: ['hull_light', 'hull_light', 'hull_light'], color: '#ffd9a0', desc: 'Still on, after all this time.' });
+  block('PRISMSTONE', 'Prismstone', { ...pick, hard: 3, tier: 1, sound: 'glass', tiles: ['prism_top', 'prism_side', 'prism_top'], color: '#c4b4f0', desc: 'Every face shows a different morning.' });
+  block('PRISM_CRYSTAL', 'Prism Crystal', { ...pick, hard: 3.4, tier: 2, light: 9, glow: 0.9, sound: 'glass', ...ore('prism_dust', 2), tiles: 'prism_crystal', color: '#ff8fd0' });
+  block('VOIDSTONE', 'Starfleck Stone', { ...pick, hard: 4, tier: 1, tiles: 'voidstone', glow: 0.1, color: '#3d1f62', desc: 'The night sky, if it were heavy.' });
+  block('VOIDTURF', 'Umbral Turf', { ...shovel, hard: 0.7, tiles: ['voidturf_top', 'voidturf_side', 'voidstone'], color: '#7440aa', desc: 'Grows toward the dark.' });
+  block('VOID_STRAND', 'Void Strand', { ...cross, hard: 0.15, light: 3, glow: 0.6, ...ore('void_silk', 1), tiles: 'void_strand', color: '#b080ff' });
+  block('LUMEN_MOSS', 'Lumen Moss', { ...shovel, hard: 0.6, sound: 'leaf', tiles: 'lumen_moss', glow: 0.15, color: '#1f6f70', desc: 'Your footprints glow for a moment.' });
+  block('LUMEN_SILT', 'Lumen Silt', { ...shovel, hard: 0.6, light: 8, glow: 0.7, sound: 'sand', tiles: 'lumen_silt', color: '#5ce8b4', desc: 'Lights the pools from below.' });
+  block('TUBE_PLANT', 'Tubewood', { ...axe, hard: 1.1, light: 3, glow: 0.3, tiles: ['tube_top', 'tube_side', 'tube_top'], color: '#6450b8', desc: 'Hollow, ribbed and faintly humming.' });
+  block('POD_BULB', 'Lumen Pod', { ...axe, hard: 0.7, light: 11, glow: 0.9, sound: 'leaf', ...ore('lumen_gel', 1, ['lumen_gel', 1, 0.3]), tiles: 'pod_bulb', color: '#a4f078' });
+  block('BUBBLE', 'Drift Bubble', { hard: 0.05, light: 5, glow: 0.7, sound: 'glass', seeThrough: true, drop: null, extra: ['lumen_gel', 1, 0.12], tiles: 'bubble', color: '#8cf8ff' });
+  block('LUMEN_REED', 'Lumen Reed', { ...cross, light: 5, glow: 0.8, tiles: 'lumen_reed', color: '#6ce8a0', desc: 'A candle that waters itself.' });
+  for (const [k, n, c, d] of [['ROSE', 'Rose', '#c9666c', 'Laid down in a warm red century.'], ['OCHRE', 'Ochre', '#dc9c4c', 'Old riverbed, baked gold.'], ['CREAM', 'Cream', '#efdcb8', 'Pressed from a million small shells.'], ['PLUM', 'Plum', '#7a5088', 'Ash from a mountain no longer there.']]) block(`STRATA_${k}`, `${n} Strata`, { ...pick, hard: 2.8, tier: 1, tiles: `strata_${k.toLowerCase()}`, color: c, desc: d });
+  block('CANYON_AGAVE', 'Torch Agave', { ...cross, tiles: 'canyon_agave', color: '#ffb450', desc: 'Flowers once, spectacularly.' });
+  block('BLOSSOM_LEAVES', 'Blossom Canopy', { ...leaf, extra: ['stick', 1, 0.15], tiles: 'blossom_leaves', color: '#f2bcd0', desc: 'It is always late spring under here.' });
+  block('BLOSSOM_LOG', 'Blossomwood Log', { ...axe, hard: 1.2, tiles: ['blossom_log_top', 'blossom_log', 'blossom_log_top'], color: '#a08e92', desc: 'Silver bark, patient timber.' });
+  block('BLOSSOM_STRAND', 'Blossom Strand', { ...cross, tiles: 'blossom_strand', color: '#ffd4e2', desc: 'A curtain of petals.' });
+  block('PETALCUP', 'Petalcup', { ...cross, tiles: 'petalcup', color: '#f088b4', desc: 'Holds exactly one sip of dew.' });
+  block('WHITE_SAND', 'Shell Sand', { ...shovel, hard: 0.55, sound: 'sand', tiles: 'white_sand', color: '#f3ebdf', desc: 'Squeaks underfoot.' });
+  block('PALM_LOG', 'Palmwood Log', { ...axe, hard: 1.1, tiles: ['log_top', 'palm_log', 'log_top'], color: '#b08860', desc: 'Bends rather than breaks.' });
+  block('PALM_LEAVES', 'Palm Fronds', { ...leaf, extra: ['berry', 1, 0.1], tiles: 'palm_leaves', color: '#46b46c', desc: 'Shade, thatch or fan.' });
+  block('SHELLFLOWER', 'Shellflower', { ...cross, tiles: 'shellflower', color: '#ffc4b0', desc: 'Opens with the tide.' });
+  block('FIBERGRASS', 'Fibergrass', { ...cross, light: 4, glow: 0.8, tiles: 'fibergrass', color: '#5ff4ff', desc: 'Each blade ends in a pinprick of light.' });
+  block('RUSTBRUSH', 'Rustbrush', { ...cross, tiles: 'rustbrush', color: '#c87848', desc: 'Dry, wiry and very stubborn.' });
+  block('PRISM_SPRIG', 'Prism Sprig', { ...cross, light: 5, glow: 0.8, sound: 'glass', tiles: 'prism_sprig', color: '#ff8fd0', desc: 'A crystal pretending to be a flower.' });
+
   // ---------------------------------------------------------------- items
   const items = GW.items = {};
   const item = (key, name, type, color, desc, extra = {}) => { items[key] = { key, name, desc, type, stack: 64, color, ...extra }; };
   // Blocks that never drop themselves (liquids, ores, unbreakables) have no item form.
   const noItem = new Set(['AIR', 'WATER', 'MAGMA', 'ALTAR', 'BEDROCK', 'SUNBRASS_ORE', 'VOIDGLASS_ORE', 'COALROOT_ORE',
-    'SHOP_COUNTER', 'GLASS_DOOR', 'GLASS_DOOR_OPEN', 'HALL_GLASS', 'HALL_FLOOR', 'HALL_WALL']);
+    'SHOP_COUNTER', 'GLASS_DOOR', 'GLASS_DOOR_OPEN', 'HALL_GLASS', 'HALL_FLOOR', 'HALL_WALL',
+    'DATA_PANEL', 'REACTOR', 'PRISM_CRYSTAL', 'VOID_STRAND', 'POD_BULB', 'BUBBLE']);
   for (const b of blocks) if (!noItem.has(b.key)) item(b.key.toLowerCase(), b.name, 'block', b.color, b.desc, { block: b.id });
 
   item('stick', 'Stick', 'material', '#b97161', 'The start of every tool.');
@@ -766,6 +914,18 @@
   item('voidglass_armor', 'Voidglass Armor', 'gear', '#8a4ce0', 'Blocks 50% of damage.', { stack: 1, armor: 0.5, slot: 'armor' });
   item('wyrm_crown', 'Wyrm Crown', 'special', '#ff9ad0', 'Proof that the sun rose again because of you.', { stack: 1 });
 
+  // Gear from the strange lands.
+  item('circuit_chip', 'Circuit Chip', 'material', '#5ff4ff', 'It is still thinking about something.');
+  item('prism_dust', 'Prism Dust', 'material', '#ffb0e4', 'Ground light. Do not sneeze.');
+  item('void_silk', 'Void Silk', 'material', '#a470e8', 'Thread spun from the space between things.');
+  item('lumen_gel', 'Lumen Gel', 'material', '#a4f078', 'Glows brighter when shaken.');
+  item('energy_cell', 'Energy Cell', 'material', '#38e8c8', 'Ammunition for the plasma caster.', { stack: 99 });
+  item('jetpack', 'Starling Jetpack', 'gear', '#ff9a4c', 'Hold jump in the air to fly, uses stamina.', { stack: 1, slot: 'charm' });
+  item('nano_armor', 'Nanoweave Armor', 'gear', '#5ce0e8', 'Blocks 60% of damage.', { stack: 1, armor: 0.6, slot: 'armor' });
+  item('arc_blade', 'Arc Blade', 'weapon', '#8ffcff', 'A captive bolt of lightning. Very fast.', { stack: 1, tool: 'blade', tier: 5, damage: 30, cooldown: 0.3 });
+  item('arc_pick', 'Arc Pick', 'tool', '#8ffcff', 'Stone parts before it touches.', { stack: 1, tool: 'pick', tier: 5, speed: 15, damage: 20, cooldown: 0.4 });
+  item('plasma_caster', 'Plasma Caster', 'weapon', '#ff7ae4', 'Rapid bolts of plasma. Needs energy cells.', { stack: 1, tier: 5, damage: 24, cooldown: 0.22, ranged: true, ammo: 'energy_cell' });
+
   item('glint', 'Glint', 'material', '#ffc25c', 'A warm little gem. The Menagerie trades in these.', { stack: 999 });
   // Eggs come only from creatures. Shell colours: light, mid, dark, marking, marking accent.
   const EGGS = {
@@ -782,6 +942,14 @@
     lantern_widow: ['Lantern Widow', ['#6c4460', '#38203f', '#180d24'], '#ffb03c', '#fff0a4'],
     shardback: ['Shardback', ['#a4dce0', '#47809c', '#203a60'], '#d8fbff', '#7c6cf0'],
     mirewisp: ['Mirewisp', ['#d4ffc8', '#4cb898', '#1c5458'], '#eaffdc', '#b8ff6c'],
+    hoverling: ['Hoverling', ['#e8f4ff', '#8cb4d8', '#40588c'], '#5ff4ff', '#ff9a4c'],
+    prismback: ['Prismback', ['#fff0fa', '#d0b8f4', '#7c78c8'], '#8ce8ff', '#ff9cd4'],
+    petalwing: ['Petalwing', ['#fffaf0', '#f8c0d4', '#b8709c'], '#fff4f8', '#ffd86c'],
+    tidestrider: ['Tidestrider', ['#d8fff4', '#4cc4c4', '#1f6c94'], '#ffffff', '#ffb49c'],
+    arcsentry: ['Arcsentry', ['#8494c0', '#343e6c', '#141a38'], '#5ff4ff', '#ff5cb8'],
+    nullshade: ['Nullshade', ['#5c3890', '#24123f', '#0a0518'], '#d8b0ff', '#ffffff'],
+    sporehulk: ['Sporehulk', ['#c8e890', '#5c9c6c', '#28484c'], '#b46cd8', '#f4ffb8'],
+    prism_stalker: ['Prism Stalker', ['#e8c8ff', '#8868d0', '#3c2c7c'], '#7cf4e4', '#ff7cc0'],
     screechwing: ['Screechwing', ['#f08c84', '#a03458', '#46183c'], '#2a1030', '#ffd070'],
   };
   for (const k in EGGS) item(`egg_${k}`, `${EGGS[k][0]} Egg`, 'special', EGGS[k][1][1], `Set it down gently and a ${EGGS[k][0].toLowerCase()} will hatch.`, { stack: 16, egg: k });
@@ -795,6 +963,8 @@
     stone_pick: 4, stone_axe: 4, stone_shovel: 2, stone_blade: 3, wood_pick: 3, wood_axe: 3, wood_shovel: 2, wood_blade: 2,
     sunbrass_pick: 30, sunbrass_axe: 30, sunbrass_shovel: 11, sunbrass_blade: 20, voidglass_pick: 100, voidglass_axe: 100, voidglass_shovel: 70, voidglass_blade: 100,
     sunbow: 48, light_bolt: 1, glider: 40, grapple: 62, emberbomb: 3, sunbrass_armor: 95, voidglass_armor: 310,
+    circuit_plate: 2, trace_cyan: 4, trace_magenta: 4, alloy: 4, hull_plate: 4, hull_rust: 2, hull_light: 5, prismstone: 2, voidstone: 2, lumen_silt: 2, lumen_reed: 2, tube_plant: 4, blossom_log: 4, palm_log: 4, petalcup: 2, shellflower: 2, fibergrass: 2, prism_sprig: 3, canyon_agave: 2,
+    circuit_chip: 18, prism_dust: 12, void_silk: 16, lumen_gel: 10, energy_cell: 2, jetpack: 260, nano_armor: 620, arc_blade: 270, arc_pick: 270, plasma_caster: 230,
   };
   const PRICELESS = new Set(['glint', 'heartshard', 'ember_core', 'frost_core', 'bloom_core', 'wyrm_crown']);
   for (const k in items) if (!PRICELESS.has(k) && !items[k].egg) items[k].value = VALUES[k] || 1;
@@ -803,7 +973,7 @@
   const recipes = GW.recipes = [];
   const hand = (out, n, ...ins) => recipes.push({ out: [out, n], in: ins, bench: false });
   const bench = (out, n, ...ins) => recipes.push({ out: [out, n], in: ins, bench: true });
-  for (const log of ['log', 'glowcap_stem', 'coralwood', 'frostlog', 'charlog']) hand('planks', 4, [log, 1]);
+  for (const log of ['log', 'glowcap_stem', 'coralwood', 'frostlog', 'charlog', 'tube_plant', 'blossom_log', 'palm_log']) hand('planks', 4, [log, 1]);
   hand('stick', 4, ['planks', 2]);
   hand('workbench', 1, ['planks', 4]);
   hand('honeyfruit', 2, ['berry', 3], ['glowshroom', 1]);
@@ -837,6 +1007,14 @@
   bench('heartshard', 1, ['ember_core', 1]);
   bench('heartshard', 1, ['frost_core', 1]);
   bench('heartshard', 1, ['bloom_core', 1]);
+  // Each of these needs finds from at least two of the strange lands.
+  bench('energy_cell', 12, ['circuit_chip', 1], ['lumen_gel', 1]);
+  bench('energy_cell', 12, ['prism_dust', 1], ['lumen_gel', 1]);
+  bench('arc_blade', 1, ['voidglass_blade', 1], ['circuit_chip', 4], ['prism_dust', 5]);
+  bench('arc_pick', 1, ['voidglass_pick', 1], ['circuit_chip', 4], ['prism_dust', 5]);
+  bench('plasma_caster', 1, ['sunbrass', 4], ['circuit_chip', 5], ['lumen_gel', 5]);
+  bench('jetpack', 1, ['glider', 1], ['circuit_chip', 5], ['void_silk', 5], ['lumen_gel', 3]);
+  bench('nano_armor', 1, ['voidglass_armor', 1], ['circuit_chip', 6], ['void_silk', 6], ['prism_dust', 4]);
   bench('stonebrick', 4, ['stone', 4]);
   bench('glass', 2, ['sand', 2], ['coalroot', 1]);
   bench('crystal', 1, ['crystal_shard', 4]);
@@ -948,6 +1126,16 @@
       for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4, c = Math.cos(a), s = Math.sin(a); k.line(`M${24 + c * 6} ${21 + s * 6}L${24 + c * 9} ${21 + s * 9}`, '#fff6c4', 1.5); }
     },
     voidglass_armor(k) { k.glow(24, 24, 24, '#8a3cff'); k.shape('M9 12L5 3L16 8ZM39 12L43 3L32 8Z', '#8a4ce0', 1.6); cuirass(k, METAL.voidglass); k.shape('M24 15L29 22L24 31L19 22Z', '#e8ccff', 1.6); },
+    circuit_chip(k) { k.glow(24, 24, 22, '#30d8ff'); k.line('M8 16H40M8 24H40M8 32H40M16 8V40M24 8V40M32 8V40', INK, 5).line('M8 16H40M8 24H40M8 32H40M16 8V40M24 8V40M32 8V40', '#f0c060', 2.4); k.shape('M13 11H35L37 13V35L35 37H13L11 35V13Z', [12, 12, 36, 36, '#4a5a98', '#262e58', '#141a38']); k.shape('M19 18H29V30H19Z', [19, 18, 29, 30, '#d8ffff', '#38d0f0'], 0.9).line('M14 14H18V18M34 34H30V30M14 34V28H19M34 14V20H29', '#ff7ae4', 1.5); },
+    prism_dust(k) { k.glow(24, 28, 22, '#ff90dc'); k.shape('M5 38Q12 34 17 26Q21 17 26 19Q30 20 33 28Q37 35 43 38Q34 43 24 43Q12 43 5 38Z', [8, 20, 40, 42, '#ffe8f8', '#c8a0ff', '#6cc8f4']); k.shape('M16 32L20 28L23 33L19 37Z', '#8cffd8', 0.8).shape('M28 30L33 32L30 37L26 35Z', '#ff9cd4', 0.8).spark(24, 11, 6).spark(12, 18, 4, '#c8b0ff').spark(37, 17, 5, '#a0f0ff').spark(31, 6, 3, '#ffd0ec'); },
+    void_silk(k) { k.glow(24, 24, 23, '#8840e0'); k.shape('M9 15Q24 4 39 15Q44 24 39 33Q24 44 9 33Q4 24 9 15Z', [8, 8, 40, 40, '#8c58d0', '#3c1c70', '#160a30']); k.line('M9 18Q24 8 39 18M7 24Q24 15 41 24M9 30Q24 22 39 30M14 35Q24 30 34 35', '#c8a0ff', 1.5).line('M38 32Q46 36 40 45', '#c8a0ff', 2).dot(18, 17, 1, '#ffffff').dot(30, 27, 1, '#ffffff').dot(17, 31, 0.9, '#8cd8ff').spark(31, 14, 4); },
+    lumen_gel(k) { k.glow(24, 26, 23, '#90f060'); k.shape('M24 5Q28 14 36 21Q43 31 36 39Q30 44 24 44Q18 44 12 39Q5 31 12 21Q20 14 24 5Z', [12, 8, 36, 44, '#f4ffc8', '#94e868', '#2a9880']); k.dot(19, 32, 4, '#d8ffb0').dot(29, 29, 2.6, '#f4ffd8').dot(27, 37, 1.8, '#d8ffb0').line('M15 26Q18 19 22 16', '#ffffff', 2.4); },
+    energy_cell(k) { k.glow(24, 25, 23, '#30f0d0'); k.shape('M19 4H29V10H19Z', '#c8d4e4', 1.8).shape('M13 9H35V41L32 44H16L13 41Z', [13, 9, 35, 44, '#7888b0', '#3c4870', '#1c2444']); k.shape('M17 15H31V37H17Z', [17, 15, 31, 37, '#e8fff8', '#48f0d0', '#129098'], 1).fill('M26 17L19 27H24L21 35L29 24H24Z', '#ffffff').line('M14 12H34M14 40H34', '#ff9a4c', 2); },
+    jetpack(k) { k.glow(15, 41, 11, '#ff8030').glow(33, 41, 11, '#ff8030'); k.fill('M10 35H20L15 47ZM28 35H38L33 47Z', [10, 35, 10, 47, '#fff4b0', '#ff7a30']); for (const x of [15, 33]) k.shape(`M${x - 7} 14Q${x} 0 ${x + 7} 14V31L${x + 4} 36H${x - 4}L${x - 7} 31Z`, [x - 7, 6, x + 7, 34, '#f4f8fc', '#a8b8d0', '#56648c']).line(`M${x - 6} 26H${x + 6}`, '#ff9a4c', 3).line(`M${x - 3} 12V22`, '#ffffff', 1.8); k.shape('M20 14H28V29H20Z', [20, 14, 28, 29, '#5a6c9c', '#2c3660'], 1.8).dot(24, 21, 2.8, '#5ff4ff'); },
+    nano_armor(k) { k.glow(24, 24, 24, '#30d8f0'); cuirass(k, ['#dcfcff', '#4c90b8', '#1c2c5c', '#ffffff']); k.line('M24 14V21L17 25V36M24 21L31 25V36M12 16L17 25M36 16L31 25', '#7cf8ff', 1.6).shape('M24 16L29 21L24 26L19 21Z', '#ff7ae4', 1.2).dot(24, 21, 1.6, '#ffffff'); },
+    arc_blade(k) { k.glow(29, 18, 21, '#30d0ff'); k.line('M7 41L16 32', INK, 8).line('M7 41L16 32', '#46548c', 4.6); k.shape('M14 30L37 5L43 4L42 11L18 34Z', [16, 32, 42, 5, '#38b8f0', '#b0ffff', '#ffffff'], 2); k.line('M18 30L24 26L25 21L31 18L32 13L39 8', '#ffffff', 1.7).shape('M9 25L15 26L22 33L23 39L17 34L14 31Z', [9, 25, 23, 39, '#ff9ae8', '#b83c98'], 1.8).dot(7, 41, 2.6, '#5ff4ff', true); },
+    arc_pick(k) { k.glow(32, 16, 20, '#30d0ff'); k.line('M8 41L31 17', INK, 7.8).line('M8 41L31 17', '#46548c', 4.6).line('M12 37L17 32M20 29L25 24', '#ff7ae4', 1.8); k.shape('M9 11Q20 5 30 9L39 18Q43 28 37 39Q36 29 30 21L27 18Q19 12 9 11Z', [10, 8, 40, 36, '#ffffff', '#7cf0ff', '#2c88d0'], 2.2); k.line('M16 9L22 11L26 9L31 14L36 15L36 22L39 27', '#ffffff', 1.4).shape('M25 13L35 23L31 26L22 17Z', '#2c3660', 1.4).dot(28.5, 19.5, 2.2, '#ff7ae4'); },
+    plasma_caster(k) { k.glow(36, 15, 16, '#ff50d8'); k.shape('M12 26L20 24L22 40L14 42Z', '#46548c'); k.shape('M5 17L26 11L39 11L42 14V20L38 23L25 24L8 29Z', [6, 10, 40, 28, '#e8f0fa', '#94a4c8', '#46548c']); k.shape('M19 15L34 13V19L21 21Z', [19, 14, 34, 20, '#ffffff', '#ff8cec', '#b82c98'], 1).line('M24 14V20M29 13.5V19.5', '#ffffff', 1.2).dot(42, 17, 3, '#ffd0f8').line('M8 20L15 18', '#5ff4ff', 2); },
     glint(k) {
       k.glow(24, 24, 24, '#ffb040'); k.shape('M17 6H31L42 17V31L31 42H17L6 31V17Z', [8, 8, 40, 40, '#fff2b4', '#ffb844', '#d0603c']);
       k.fill('M17 6H31L28 15H20ZM6 17L17 6L20 15L15 20Z', '#ffffff77').fill('M42 31L31 42L28 33L33 28ZM31 42H17L20 33H28Z', '#a83c4455').shape('M20 15H28L33 20V28L28 33H20L15 28V20Z', [16, 16, 32, 32, '#fffbe0', '#ffd468', '#f09040'], 0.9).spark(24, 24, 7).spark(37, 10, 5);
@@ -971,6 +1159,14 @@
     lantern_widow(k, a, b) { k.glow(24, 27, 14, a); k.fill('M24 17L32 26L24 37L16 26Z', a).fill('M24 21L28 26L24 32L20 26Z', b).line('M16 26Q8 22 7 13M16 28Q8 30 9 40M32 26Q40 22 41 13M32 28Q40 30 39 40', '#a4748c', 1.8).dot(20, 12, 1.4, '#ff5c5c').dot(28, 12, 1.4, '#ff5c5c'); },
     shardback(k, a, b) { k.shape('M9 26L14 11L20 23L25 6L30 22L37 13L40 28Z', [10, 8, 38, 30, a, b], 1.2).line('M9 33Q24 27 40 33M12 39Q24 34 37 39', '#203a60', 2); },
     mirewisp(k, a, b) { k.glow(24, 25, 16, b); k.line('M24 40Q10 36 14 24Q19 13 30 18Q36 25 28 30Q20 32 22 25', a, 3).dot(14, 13, 1.8, b).dot(35, 14, 1.5, b).dot(37, 33, 2, b); },
+    hoverling(k, a, b) { k.shape('M6 24Q24 16 42 24V31Q24 24 6 31Z', '#40588c', 1).dot(15, 25, 2.2, a).dot(24, 23.4, 2.6, a).dot(33, 25, 2.2, a).line('M17 13Q24 9 31 13', b, 2.4).line('M14 37H20M22 39H26M28 37H34', b, 2.4); },
+    prismback(k, a, b) { k.fill('M8 34L14 18L20 34ZM28 34L34 18L40 34Z', a).fill('M16 34L24 9L32 34Z', b).fill('M24 9L32 34H25Z', '#ffffff77').line('M6 36Q24 31 42 36', '#7c78c8', 2.4).spark(24, 21, 4); },
+    petalwing(k, a, b) { for (const [x, y] of [[-8, -7], [8, -7], [-6, 6], [6, 6]]) k.fill(`M24 24Q${24 + x * 2} ${24 + y * 0.6} ${24 + x * 1.3} ${24 + y * 1.8}Q${24 + x * 0.3} ${24 + y * 1.9} 24 24Z`, a); k.line('M24 17V33', '#b8709c', 2.4).dot(17, 16, 1.8, b).dot(31, 16, 1.8, b).dot(19, 32, 1.5, b).dot(29, 32, 1.5, b); },
+    tidestrider(k, a, b) { k.fill('M4 46V30Q10 23 16 29Q18 21 26 27Q32 20 36 28Q40 25 44 29V46Z', '#1f6c94').line('M5 30Q10 23 16 29Q18 21 26 27Q32 20 36 28Q40 25 43 29', a, 2.4).line('M9 38Q16 33 23 38T38 38', a, 1.6).dot(18, 15, 2.6, b).dot(28, 12, 2, b).dot(33, 18, 1.5, b); },
+    arcsentry(k, a, b) { k.line('M24 4V14M24 34V44M8 24H15M33 24H41M13 13L18 18M35 13L30 18', a, 1.8).dot(24, 24, 9, '#0c1028').line('M15 24A9 9 0 0 1 33 24', a, 2).dot(24, 24, 4.6, b).dot(24, 24, 2, '#ffffff').line('M13 35H18V39M35 35H30V39', a, 1.6); },
+    nullshade(k, a, b) { k.glow(24, 24, 15, '#a050ff'); k.dot(24, 24, 9.4, '#000000').line('M12 29Q9 15 24 12Q38 13 37 24M36 20Q39 33 24 36Q14 36 11 28', a, 2).dot(15, 12, 0.9, b).dot(35, 13, 1, b).dot(12, 35, 1, b).dot(35, 36, 0.9, b).dot(26, 40, 0.8, b); },
+    sporehulk(k, a, b) { k.fill('M8 24Q9 12 20 14Q28 5 35 14Q42 17 41 25Q24 20 8 24Z', a).dot(17, 18, 2.2, b).dot(27, 14, 2.6, b).dot(35, 20, 1.8, b).line('M14 26V33M21 25V37M28 25V34M35 26V32', '#28484c', 2.2).dot(17, 39, 1.4, b).dot(31, 38, 1.6, b); },
+    prism_stalker(k, a, b) { k.fill('M4 32L15 10L19 24L26 6L30 24L38 13L44 34L24 40Z', '#3c2c7c').fill('M15 10L19 24L12 30ZM26 6L30 24L22 28ZM38 13L40 29L32 28Z', a).fill('M14 32L22 34L15 36ZM34 32L26 34L33 36Z', b); },
     screechwing(k, a, b) { k.fill('M24 21L8 12Q9 22 5 30L14 28L17 35L24 29L31 35L34 28L43 30Q39 22 40 12Z', a).dot(20, 25, 1.9, b).dot(28, 25, 1.9, b).line('M20 12L24 8L28 12M20 39L24 36L28 39', b, 1.8); },
   };
   function drawEgg(k, species) {

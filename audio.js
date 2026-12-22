@@ -190,6 +190,34 @@
       for (let i = 0; i < 3; i++) s.noise(rand(900, 1500), 500, 0.07, 0.34, { q: 1.8, at: i * 0.11 });
       s.tone(180, 120, 0.1, 0.2, { at: 0.36 });
     },
+    plasma(s) { // a wet, round pulse of energy
+      s.tone(920, 190, 0.22, 0.34, { type: 'triangle', wobble: [52, 90] });
+      s.tone(1840, 420, 0.13, 0.12, { type: 'sawtooth', lp: 4200, lpTo: 900 });
+      s.noise(3200, 700, 0.16, 0.2, { q: 1.4 });
+    },
+    jetpack(s) { // retriggered many times a second, so it is brief and overlaps itself smoothly
+      s.noise(520, 380, 0.19, 0.22, { attack: 0.05, q: 0.7 });
+      s.tone(86, 78, 0.18, 0.18, { type: 'triangle', attack: 0.05 });
+    },
+    beam_charge(s) {
+      s.tone(140, 980, 0.95, 0.22, { type: 'sawtooth', lp: 700, lpTo: 4800, attack: 0.5, wobble: [23, 18] });
+      s.tone(280, 1960, 0.95, 0.1, { attack: 0.6 });
+      s.noise(900, 6500, 0.95, 0.14, { attack: 0.7, q: 2.5 });
+    },
+    robot(s) { // a small machine clearing its throat
+      const n = 3 + ((Math.random() * 3) | 0);
+      for (let i = 0; i < n; i++) {
+        const f = pick([330, 415, 494, 622, 740]);
+        s.tone(f, f * pick([1, 1, 1.12, 0.84]), 0.075, 0.15, { type: 'square', lp: 2100, at: i * 0.095 });
+      }
+      s.noise(1500, 900, 0.12, 0.08, { q: 5, at: n * 0.095 });
+    },
+    portal(s) {
+      s.tone(110, 330, 1.5, 0.24, { type: 'triangle', attack: 0.5, wobble: [6, 14] });
+      s.tone(165, 494, 1.5, 0.14, { attack: 0.6, wobble: [7.5, 22] });
+      s.noise(400, 3400, 1.3, 0.2, { attack: 0.8, q: 3 });
+      [880, 1109, 1480, 1760].forEach((f, i) => s.tone(f, 0, 0.7, 0.07, { at: 0.75 + i * 0.09 }));
+    },
     shop(s) { // a small pouch of glass coins
       for (let i = 0; i < 4; i++) s.tone(rand(1900, 2900), 0, 0.16, 0.12, { type: 'triangle', at: i * 0.05 });
       s.tone(784, 0, 0.4, 0.15, { type: 'triangle', at: 0.2 });
@@ -332,7 +360,7 @@
   const MAX_LIVE = 24;
   const HEARING = 52; // blocks
   const LOUD = { boss_roar: 4, explode: 2, roar: 1.6, warn: 1.5 }; // carry further
-  const WET = { crystal: 0.5, boss_roar: 0.6, night_falls: 0.7, dawn: 0.5, victory: 0.5, death: 0.5, tame: 0.4, levelup: 0.4, explode: 0.35, roar: 0.3 };
+  const WET = { portal: 0.7, plasma: 0.2, beam_charge: 0.3, robot: 0.2, crystal: 0.5, boss_roar: 0.6, night_falls: 0.7, dawn: 0.5, victory: 0.5, death: 0.5, tame: 0.4, levelup: 0.4, explode: 0.35, roar: 0.3 };
   const lastPlayed = new Map();
   let live = 0;
 
@@ -465,6 +493,18 @@
   const LYDIAN_FIVE = [0, 2, 4, 6, 9]; // bright, floating
   const DUSK = [0, 2, 3, 7, 8]; // hollow and uneasy
 
+  // A struck-glass voice for the machine lands: pure, quick, slightly out of true.
+  function glassPluck(mood, t, note, vol) {
+    const f = midi(note);
+    playTone(mood.bus, t, { f, dur: 0.85, vol, attack: 0.004, detune: rand(-5, 5) });
+    playTone(mood.bus, t, { f: f * 3.01, dur: 0.22, vol: vol * 0.3, attack: 0.002 });
+  }
+  function subPad(mood, t, root, dur, vol) {
+    playTone(mood.bus, t, { f: midi(root), dur, vol, attack: dur * 0.35 });
+    playTone(mood.bus, t, { f: midi(root + 12), type: 'triangle', dur, vol: vol * 0.4, attack: dur * 0.45, lp: 420, detune: 6 });
+    playTone(mood.bus, t, { f: midi(root + 19), type: 'sawtooth', dur, vol: vol * 0.16, attack: dur * 0.5, lp: 520, detune: -7 });
+  }
+
   // Each mood: length of one step in seconds, and what to play on it.
   const MOODS = {
     title: {
@@ -513,6 +553,40 @@
         m.d = clamp(m.d + pick([-3, -1, 1, 2, -2]), -2, 8);
         m.rest = pick([1, 2, 3, 6, 9]);
         if (chance(0.16)) glassBell(m, t + 0.31, degree(DUSK, 62, m.d) + 1, 0.03);
+      },
+    },
+    scifi: {
+      step: 0.17, wet: 0.65, level: 0.85,
+      begin(m) { m.turn = pick([5, 7]); m.dir = 1; },
+      play(m, i, t) {
+        const bar = Math.floor(i / 16);
+        const root = [40, 40, 43, 36, 45, 38][Math.floor(bar / 2) % 6];
+        if (i % 32 === 0) {
+          subPad(m, t, root, 6.6, 0.15);
+          if (bar % 8 === 0) m.begin(m);
+        }
+        // Chord tones climb in fives or sevens over a beat of eight, so the pattern keeps turning over.
+        const tones = [0, 7, 14, 16, 19, 23, 26];
+        const thin = bar % 8 >= 6; // the last two bars of each verse empty out
+        if ((i % 8 !== 5) && chance(thin ? 0.3 : 0.82)) {
+          const step = i % m.turn;
+          glassPluck(m, t + rand(0, 0.006), root + 24 + tones[bar % 4 === 3 ? m.turn - 1 - step : step], i % 8 === 0 ? 0.085 : rand(0.035, 0.06));
+        }
+        if (i % 32 === 20 && chance(0.6)) glassBell(m, t, root + 36 + pick([2, 7, 11, 14]), 0.04);
+      },
+    },
+    scifi_night: {
+      step: 0.41, wet: 1, level: 0.85,
+      begin() {},
+      play(m, i, t) {
+        const root = [35, 35, 38, 34][Math.floor(i / 24) % 4];
+        if (i % 24 === 0) subPad(m, t, root, 11.5, 0.17);
+        if (i % 24 === 12) playNoise(m.bus, t, { f: 1900, to: 700, dur: 4, vol: 0.03, attack: 1.8, q: 6 });
+        // A lonely beacon: three notes, then a long wait.
+        const call = i % 24;
+        if (call === 4 || call === 5 || call === 7) glassPluck(m, t, root + 36 + { 4: 3, 5: 10, 7: 2 }[call], 0.065);
+        if (call === 10 && chance(0.6)) glassPluck(m, t, root + 48 + 2, 0.022); // its echo from far away
+        if (chance(0.05)) playTone(m.bus, t, { f: rand(1500, 2600), dur: 0.05, vol: 0.02, type: 'square', lp: 3000 });
       },
     },
     cave: {
@@ -599,7 +673,10 @@
   }
 
   function mood(name) {
-    const next = Object.prototype.hasOwnProperty.call(MOODS, name) ? name : 'none';
+    let next = name;
+    if (!name || name === 'none') next = 'none';
+    // A mood this file has never heard of still gets fitting music.
+    else if (!Object.prototype.hasOwnProperty.call(MOODS, name)) next = /night|dark/i.test(String(name)) ? 'night' : 'day';
     if (next === wantedMood) return;
     wantedMood = next;
     if (ctx) startMood(next);

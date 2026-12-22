@@ -5,7 +5,7 @@
   'use strict';
   const GW = window.GW;
   const LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', SRI = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';
-  const PREFIX = 'gloamwild-v1-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', MAX = 4, RATE = 1 / 12;
+  const PREFIX = 'gloamwild-v2-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', MAX = 4, RATE = 1 / 12;
   const COLORS = ['#ffb347', '#5fe0c0', '#ff7f9f', '#a99bff'];
   let peer = null, hostConn = null, acc = 0, editsOut = [], applying = false, session = 0;
   const guests = new Map();  // connection -> {proxy, last}
@@ -48,7 +48,7 @@
     applying = true;
     for (const e of list.slice(0, 4000)) {
       if (!Array.isArray(e) || e.length !== 4) continue; const [x, y, z, id] = e;
-      if (![x, y, z, id].every(Number.isInteger) || y < 1 || y >= GW.H || Math.abs(x) > 1e5 || Math.abs(z) > 1e5 || !GW.blocks[id]) continue;
+      if (![x, y, z, id].every(Number.isInteger) || y < 1 || y > GW.H - 2 || Math.abs(x) > 1e5 || Math.abs(z) > 1e5 || !GW.blocks[id]) continue;
       const old = GW.world.get(x, y, z); if (old !== id && GW.world.loaded(x, z) && list.length < 12) { if (!id && old) GW.game.breakEffect(x, y, z, old); else if (id) GW.game.placeEffect(x, y, z, id); }
       GW.world.set(x, y, z, id); ok.push(e);
     }
@@ -167,7 +167,7 @@
       case 'edits': { const ok = applyEdits(m.e); if (ok.length) Net.broadcast({ t: 'edits', e: ok }, c); break; }
       case 'hit': if (cr && !cr.dead && near(cr, 90)) C.hit(cr, num(m.d, 0, 90), num(m.dx, -1, 1), num(m.dz, -1, 1), { player: g }); break;
       case 'interact': if (near(cr, 12)) { const r = C.interact(cr, str(m.key, 32), g); if (r === true) c.send({ t: 'used', key: str(m.key, 32) }); else if (r && r.give) c.send({ t: 'give', key: r.give, n: 1 }); } break;
-      case 'mount': if (near(cr, 14) && cr.tamed && !cr.riderId) cr.riderId = g.id; else c.send({ t: 'unmount' }); break;
+      case 'mount': if (near(cr, 14) && cr.tamed && !(cr.scale <= .75) && !cr.riderId) cr.riderId = g.id; else c.send({ t: 'unmount' }); break;
       case 'dismount': if (cr && cr.riderId === g.id) cr.riderId = null; break;
       case 'summon': if (!C.boss && !game.won) game.summonBoss(); break;
       case 'buy': { const s = C.species[m.key]; if (!s || !s.price) break; if (C.addCaptive(m.key, g.id)) { const l = `${s.name} moved into the viewing hall.`; c.send({ t: 'toast', s: l }); GW.UI.chat(null, null, `${g.name}: ${l}`); } else { c.send({ t: 'give', key: 'glint', n: s.price }); c.send({ t: 'toast', s: 'The viewing hall is full. Your Glints were returned.' }); } break; }
@@ -185,7 +185,7 @@
     const game = GW.game;
     if (m.t === 'drop' && m.d && GW.items[m.d.key]) { const s = m.d, d = game.addDrop(num(s.x), num(s.y), num(s.z), s.key, num(s.n, 1, 99) | 0, 1); d.vx = num(s.vx, -20, 20); d.vy = num(s.vy, -20, 20); d.vz = num(s.vz, -20, 20); d.did = str(s.did, 12); d.shared = true; }
     else if (m.t === 'took') { const i = game.drops.findIndex((d) => d.did === m.did); if (i >= 0) game.drops.splice(i, 1); }
-    else if (m.t === 'shot' && m.s) { const s = m.s; game.addShot({ kind: s.kind === 'bomb' ? 'bomb' : 'bolt', x: num(s.x), y: num(s.y), z: num(s.z), vx: num(s.vx, -80, 80), vy: num(s.vy, -80, 80), vz: num(s.vz, -80, 80), life: num(s.life, 0, 4) || undefined, mine: false }); }
+    else if (m.t === 'shot' && m.s) { const s = m.s; game.addShot({ kind: s.kind === 'bomb' || s.kind === 'plasma' ? s.kind : 'bolt', x: num(s.x), y: num(s.y), z: num(s.z), vx: num(s.vx, -80, 80), vy: num(s.vy, -80, 80), vz: num(s.vz, -80, 80), life: num(s.life, 0, 4) || undefined, mine: false }); }
     else if (m.t === 'fx' && m.k === 'boom' && Array.isArray(m.a)) game.boomFx(num(m.a[0]), num(m.a[1]), num(m.a[2]), 3.2);
   }
 
@@ -193,7 +193,7 @@
   function welcome(m) {
     const w = m.world, saved = GW.game.guestSave(w.seed), P = GW.player; P.name = Net.name; P.netId = String(m.id); P.color = String(m.color);
     Net.mode = 'guest'; GW.players = [P]; if (P.netId !== P.id) P.id = P.netId;
-    GW.game.startAsGuest({ seed: w.seed, edits: w.edits, time: w.time, spawn: w.spawn, inv: saved && saved.inv, player: saved && saved.player });
+    GW.game.startAsGuest({ seed: w.seed, gv: w.gv, edits: w.edits, time: w.time, spawn: w.spawn, inv: saved && saved.inv, player: saved && saved.player });
   }
   function fromHost(m) {
     if (!m || typeof m !== 'object') return; const P = GW.player, UI = GW.UI;

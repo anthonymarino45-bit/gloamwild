@@ -127,6 +127,14 @@
     quA: [0.18, 0.28, 0.16], quB: [0.32, 0.24, 0.18], quC: [0.52, 0.12, 0.34], pollen: [1.0, 0.88, 0.40],
     wyA: [0.06, 0.05, 0.11], wyB: [0.13, 0.10, 0.22], wyC: [0.26, 0.17, 0.36], gold: [1.0, 0.72, 0.26], corona: [1.0, 0.90, 0.66], heart: [1.0, 0.28, 0.46],
     leather: [0.42, 0.23, 0.15], cloth: [0.18, 0.48, 0.52],
+    pearl: [0.84, 0.87, 0.92], pearl2: [0.58, 0.64, 0.76], fin: [0.44, 0.72, 0.96], fin2: [0.72, 0.56, 0.98],
+    slugA: [0.50, 0.40, 0.58], slugB: [0.62, 0.50, 0.68], slugC: [0.86, 0.72, 0.80], crys1: [0.22, 0.22, 0.48], crys2: [0.34, 0.32, 0.62],
+    fuzzA: [0.74, 0.60, 0.50], fuzzB: [0.95, 0.88, 0.78], blush: [0.98, 0.50, 0.62], eyeP: [0.42, 0.20, 0.50],
+    tideA: [0.14, 0.36, 0.50], tideB: [0.20, 0.50, 0.60], tideC: [0.95, 0.62, 0.36], tideD: [0.82, 0.88, 0.80],
+    metA: [0.34, 0.37, 0.44], metB: [0.60, 0.64, 0.70], metC: [0.16, 0.17, 0.22],
+    voidA: [0.05, 0.03, 0.10], voidB: [0.12, 0.07, 0.22], voidC: [0.68, 0.40, 1.0],
+    mudA: [0.20, 0.27, 0.22], mudB: [0.30, 0.38, 0.28], belly: [0.52, 0.72, 0.42], spore: [0.52, 1.0, 0.62], capA: [0.44, 0.30, 0.66],
+    glsA: [0.24, 0.26, 0.48], glsB: [0.36, 0.44, 0.70], glsC: [0.62, 0.74, 0.96],
   };
   const COLORS = Object.values(K), COLOR_INDEX = new Map(COLORS.map((c, i) => [c, i]));
 
@@ -140,6 +148,10 @@
     dunestrider: { name: 'Dunestrider', price: 80, hp: 45, hw: 0.5, h: 2.2, speed: 1.9, run: 8, stride: 1.5, mass: 1.6, tameable: true, rideable: true, tameChance: 0.35, seat: 1.72, pack: [1, 3], voice: ['chirp', 0.5], drops: [['feather', 3, 1], ['raw_meat', 1, 1]], lore: 'All leg and opinion. Nothing on the ground outruns it.' },
     crystalhart: { name: 'Crystalhart', price: 110, hp: 40, hw: 0.5, h: 1.9, speed: 1.3, run: 8.4, stride: 1.9, mass: 1.6, pack: [1, 3], voice: ['crystal', 0.7], drops: [['crystal_shard', 2, 1], ['raw_meat', 2, 1], ['hide', 1, 1]], lore: 'Sheds and regrows its singing antlers each moon. It will be gone in three leaps.' },
     driftjelly: { name: 'Driftjelly', price: 45, hp: 12, hw: 0.45, h: 1.3, speed: 0.6, run: 1.2, stride: 1, mass: 0.4, fly: true, pack: [2, 5], voice: null, drops: [['gloam_essence', 1, 0.6]], lore: 'Rises from still water at night to graze on moonlight.' },
+    hoverling: { name: 'Hoverling', price: 60, hp: 22, hw: 0.3, h: 0.6, speed: 2.2, run: 5.5, stride: 1, mass: 0.5, fly: true, tameable: true, tameChance: 0.4, pack: [1, 2], voice: ['chirp', 1.7], drops: [['circuit_chip', 1, 0.5]], lore: 'Nobody built it. It hatched, it hums, and it would very much like to know what you are holding.' },
+    prismback: { name: 'Prismback', price: 75, hp: 40, hw: 0.55, h: 1.15, speed: 0.45, run: 1, stride: 2.4, mass: 3, swim: true, pack: [1, 2], voice: ['crystal', 0.5], drops: [['crystal_shard', 2, 1]], lore: 'Adds one step to its shell each year. Walk beside it patiently and it may leave you an old one.' },
+    petalwing: { name: 'Petalwing', price: 130, hp: 45, hw: 0.7, h: 0.8, speed: 2.2, run: 5, stride: 1, mass: 1.4, fly: true, tameable: true, rideable: true, tameChance: 0.35, seat: 0.55, pack: [1, 2], voice: ['chirp', 0.38], drops: [['silk', 2, 1]], lore: 'Spring leaves on its back. It never hurries, and it lands more softly than anything else alive.' },
+    tidestrider: { name: 'Tidestrider', price: 110, hp: 60, hw: 0.6, h: 1.9, speed: 1.3, run: 5, stride: 1.5, mass: 2, swim: true, skim: true, tameable: true, rideable: true, tameChance: 0.35, seat: 1.5, pack: [1, 3], voice: ['moo', 1.6], drops: [['hide', 2, 1], ['raw_meat', 2, 1]], lore: 'Grazes the lagoon floor without ever getting its knees wet. On open water nothing can keep up.' },
 
     gloamling: { name: 'Gloamling', price: 30, hostile: true, hp: 14, hw: 0.3, h: 0.75, speed: 5.6, stride: 4, mass: 0.7, swim: true, pack: [3, 5], voice: ['hiss', 1.5], drops: [['gloam_essence', 1, 0.8]], lore: 'A scrap of night with borrowed eyes. It cannot move while you are looking at it. It is never alone.' },
     thornmaw: { name: 'Thornmaw', price: 60, hostile: true, hp: 30, hw: 0.65, h: 1.9, speed: 0, stride: 1, mass: 99, rooted: true, pack: [1, 1], voice: null, drops: [['venom', 1, 1], ['berry', 2, 0.6]], lore: 'The prettiest flowers in the glade. Count the petals: a real patch does not breathe.' },
@@ -147,6 +159,10 @@
     shardback: { name: 'Shardback', price: 90, hostile: true, hp: 35, hw: 0.72, h: 1.2, speed: 2.2, stride: 2.4, mass: 3, swim: true, pack: [1, 1], voice: ['growl', 1.1], drops: [['chitin', 2, 1], ['crystal_shard', 1, 0.6]], lore: 'Rolls in a perfectly straight line and never looks where it is going. Stand in front of a wall, then do not.' },
     mirewisp: { name: 'Mirewisp', price: 120, hostile: true, hp: 20, hw: 0.4, h: 1.5, speed: 1.6, stride: 1, mass: 0.7, fly: true, pack: [1, 2], voice: ['zap', 0.5], drops: [['gloam_essence', 1, 1], ['venom', 1, 0.4]], lore: 'Flickers from place to place, lobbing bog-fire. Its orbs are slow enough to swat straight back.' },
     screechwing: { name: 'Screechwing', price: 55, hostile: true, hp: 16, hw: 0.45, h: 0.7, speed: 6, stride: 1, mass: 0.6, fly: true, pack: [1, 3], voice: ['screech', 1.4], drops: [['hide', 1, 0.7], ['gloam_essence', 1, 0.5]], lore: 'Four wings, no manners. It shrieks, hangs for a heartbeat, then dives at where you were standing.' },
+    arcsentry: { name: 'Arcsentry', price: 140, hostile: true, scifi: true, hp: 34, hw: 0.6, h: 2.0, speed: 2, stride: 1, mass: 3, pack: [1, 1], voice: ['robot', 0.9], drops: [['circuit_chip', 2, 1]], lore: 'Still guarding a door that rusted away long ago. When its line stops following you, move. Its back was never armoured.' },
+    nullshade: { name: 'Nullshade', price: 150, hostile: true, scifi: true, hp: 28, hw: 0.45, h: 1.8, speed: 2.7, stride: 1, mass: 1.4, fly: true, pack: [1, 1], voice: ['hiss', 0.4], drops: [['void_silk', 2, 1]], lore: 'A fold in the air with a night sky inside. Put a wall between you and it, and it forgets how to hold you.' },
+    sporehulk: { name: 'Sporehulk', price: 95, hostile: true, scifi: true, hp: 48, hw: 0.75, h: 1.7, speed: 1.9, stride: 1.8, mass: 5, swim: true, pack: [1, 2], voice: ['growl', 0.7], drops: [['lumen_gel', 2, 1]], lore: 'It holds its breath, and then it does not. The glow is lovely. Leave anyway.' },
+    prism_stalker: { name: 'Prism Stalker', price: 145, hostile: true, scifi: true, hp: 26, hw: 0.45, h: 1.15, speed: 4.2, stride: 1.9, mass: 1.2, swim: true, pack: [1, 1], voice: null, drops: [['prism_dust', 2, 1]], lore: 'Look for the glints that move against the wind. It shows itself once, and always cuts twice.' },
 
     cinderhulk: { name: 'Cinderhulk', hostile: true, elite: true, hp: 300, hw: 1.35, h: 4.2, speed: 2.7, stride: 0.75, mass: 30, voice: ['growl', 0.5], drops: [['ember_core', 1, 1], ['coalroot', 6, 1], ['sunbrass', 3, 1]], lore: 'A furnace that learned to walk. Leap its shockwaves; when it stoops, spent, strike the glowing core.' },
     frostwail: { name: 'Frostwail', hostile: true, elite: true, hp: 240, hw: 0.85, h: 3.0, speed: 3.4, stride: 1, mass: 14, fly: true, noclip: true, voice: ['screech', 0.5], drops: [['frost_core', 1, 1], ['crystal_shard', 6, 1]], lore: 'The last breath of someone the winter kept. Watch the ground for its icicles, and never stand in front of its mouth.' },
@@ -155,14 +171,16 @@
   };
   const KEYS = Object.keys(species);
   KEYS.forEach((key, i) => { const s = species[key]; s.key = key; s.index = i; s.hostile = !!s.hostile; s.eyeH = s.h * 0.8; });
+  const SENTRY_EYE = 1.73;                               // muzzle height of an Arcsentry
   const ORB_SPECIES = {
     orb: { key: 'mire_orb', name: 'Bog-fire Orb', hostile: true, hp: 1, projectile: true, lore: '' },
     rock: { key: 'magma_rock', name: 'Magma Rock', hostile: true, hp: 1, projectile: true, lore: '' },
+    bolt: { key: 'arc_bolt', name: 'Arc Bolt', hostile: true, hp: 1, projectile: true, lore: '' },
     web: { key: 'web_shot', name: 'Web', hostile: true, hp: 1, projectile: true, lore: '' },
   };
   // Wire indices for states and types (order is part of the network format).
-  const STATES = ['idle', 'wind', 'strike', 'buried', 'rumble', 'up', 'rear', 'lunge', 'spit', 'pounce', 'curl', 'roll', 'stun', 'tired', 'fade', 'screech', 'dive', 'slam', 'throw', 'spent', 'rain', 'inhale', 'breath', 'sweep', 'roots', 'call', 'bloom', 'sink', 'rise', 'intro', 'orbit', 'line', 'coil', 'down', 'perch', 'charge', 'meteor', 'shift', 'depart'];
-  const PTYPES = ['orb', 'rock', 'web'], HTYPES = ['ring', 'web', 'mark', 'ice', 'met', 'spike'];
+  const STATES = ['idle', 'wind', 'strike', 'buried', 'rumble', 'up', 'rear', 'lunge', 'spit', 'pounce', 'curl', 'roll', 'stun', 'tired', 'fade', 'screech', 'dive', 'slam', 'throw', 'spent', 'rain', 'inhale', 'breath', 'sweep', 'roots', 'call', 'bloom', 'sink', 'rise', 'intro', 'orbit', 'line', 'coil', 'down', 'perch', 'charge', 'meteor', 'shift', 'depart', 'aim', 'recoil', 'pull', 'pulse', 'inflate', 'vent', 'reveal', 'slash'];
+  const PTYPES = ['orb', 'rock', 'web', 'bolt'], HTYPES = ['ring', 'web', 'mark', 'ice', 'met', 'spike', 'spore'];
 
   // ------------------------------------------------------------ module state
   const list = [];
@@ -257,6 +275,14 @@
     if (!view || view === L) toastLocal(t);
     if (view !== L || !view) queueFx(view ? ['t', t, view.id] : ['t', t]);
   }
+  /** A crackling line between two points (drawn with sparks, sent to guests as one effect). */
+  function arcLocal(ax, ay, az, bx, by, bz, col) {
+    for (let i = 0; i <= 12; i++) { const k = i / 12, j = i % 12 ? 0.14 : 0; spark(lerp(ax, bx, k) + rnd(-j, j), lerp(ay, by, k) + rnd(-j, j), lerp(az, bz, k) + rnd(-j, j), 0, 0, 0, 0.22, 0.1, i & 1 ? col : K.white, 1, 0); }
+  }
+  function arc(ax, ay, az, bx, by, bz, col) { arcLocal(ax, ay, az, bx, by, bz, col); queueFx(['l', round2(ax), round2(ay), round2(az), round2(bx), round2(by), round2(bz), COLOR_INDEX.get(col) || 0]); }
+  const ceiling = () => GW.H || 128;                     // world height in blocks
+  /** Drops an item, skipping keys the game does not define. */
+  function dropItem(key, x, y, z, n) { if (GW.game && GW.game.giveDrop && (!GW.items || GW.items[key])) GW.game.giveDrop(x, y, z, key, n); }
   const isLiquid = (id) => id === GW.B.WATER || id === GW.B.MAGMA;
 
   // ---------------------------------------------------------- world queries
@@ -385,19 +411,20 @@
       // networking
       puppet: false, buf: null, bufN: 0, actTo: 0, puffTo: 0, pose: null, mark: 0,
       // menagerie: captives, eggs, growth; `view` lets a loyal monster aim at this creature as if it were a player
-      captive: !!o.captive, isEgg: false, scale: 1, eggT: rnd(35, 45), showT: 0, showCd: rnd(0, 3), view: null, loyalT: 0,
+      captive: !!o.captive, isEgg: false, scale: 1, eggT: rnd(35, 45), showT: 0, showCd: rnd(0, 3), view: null, loyalT: 0, shedT: rnd(50, 150), pitchAim: 0, onWater: false,
     };
     c.lastYaw = c.yaw;
     if (c.tamed && !o.name) c.name = petName(key);
     if (o.hp) c.hp = min(o.hp, c.maxHp);
     if (key === 'thornmaw') { c.st = 'buried'; c.h = 0.45; }
     if (o.scale && o.scale < 1) resize(c, o.scale);
-    if (key === 'lantern_widow') initLegs(c);
+    if (RIGS[key]) initLegs(c);
     return c;
   }
   const PET_NAMES = {
     mossback: ['Bramble', 'Old Fern', 'Hillock', 'Pebblemoss', 'Grandmoss'], lumifox: ['Ember', 'Wick', 'Juniper', 'Starling', 'Vesper'],
     skyray: ['Zephyr', 'Halcyon', 'Drift', 'Cirrus', 'Selene'], dunestrider: ['Sprocket', 'Saffron', 'Gale', 'Tumble', 'Sirocco'],
+    hoverling: ['Pip', 'Dot', 'Blink', 'Tinker', 'Ohm'], petalwing: ['Peony', 'Lull', 'Sakura', 'Dapple', 'Hush'], tidestrider: ['Eddy', 'Marlow', 'Ripple', 'Undine', 'Shoal'],
   };
   const ANY_NAMES = ['Nib', 'Pocket', 'Thimble', 'Marrow', 'Sorrel', 'Quill', 'Biscuit', 'Umber', 'Tansy', 'Moth', 'Clove', 'Fidget'];
   const petName = (key) => { const n = PET_NAMES[key] || ANY_NAMES; return n[floor(rnd(n.length))]; };
@@ -436,8 +463,9 @@
     say(c, 'death', c.sp.elite ? 1 : 0.6, clamp(1.5 - c.h * 0.2, 0.5, 1.5));
     burst(c.x, c.y + c.h * 0.5, c.z, c.sp.elite ? 40 : 10, DUST[c.key], c.sp.elite ? 6 : 3);
     if (!c.noDrops && GW.game && GW.game.giveDrop) {
-      for (const d of c.sp.drops) if (Math.random() < d[2]) GW.game.giveDrop(c.x, c.y + min(1, c.h * 0.5), c.z, d[0], d[1] > 1 && !c.sp.elite ? irnd(1, d[1]) : d[1]);
+      for (const d of c.sp.drops) if (Math.random() < d[2]) dropItem(d[0], c.x, c.y + min(1, c.h * 0.5), c.z, d[1] > 1 && !c.sp.elite ? irnd(1, d[1]) : d[1]);
     }
+    if (c.key === 'sporehulk' && !c.noDrops) { hazard('spore', c, c.x, c.y, c.z, 2.2, 4, 4, 'glowing spores'); say(c, 'splash', 0.8, 0.7); burst(c.x, c.y + 1, c.z, 30, K.spore, 7, 0.14, 1, 1, 2); } // pops
     if (c.sp.elite) {
       defeated.add(c.key);
       quake(c.x, c.z, 1); say(c, 'explode', 1, 0.6);
@@ -610,10 +638,10 @@
     }
     // Tricks for visitors.
     c.showCd -= dt; c.showT = max(0, c.showT - dt);
-    if (c.showCd <= 0 && c.near < 8) { c.showCd = rnd(6, 14); c.showT = 1.8; if (sp.voice) say(c, sp.voice[0], 0.4, sp.voice[1] * 1.15); if (c.onGround && (key === 'crystalhart' || key === 'dunestrider' || key === 'lumifox' || key === 'gloamling')) { c.vy = 5; c.onGround = false; c.squashV = 5; } if (key === 'mossback') c.squashV = 5; if (key === 'glimmerhop') c.croakT = 0; }
+    if (c.showCd <= 0 && c.near < 8) { c.showCd = rnd(6, 14); c.showT = 1.8; if (sp.voice) say(c, sp.voice[0], 0.4, sp.voice[1] * 1.15); if (c.onGround && (key === 'crystalhart' || key === 'dunestrider' || key === 'lumifox' || key === 'gloamling' || key === 'tidestrider')) { c.vy = 5; c.onGround = false; c.squashV = 5; } if (key === 'mossback') c.squashV = 5; if (key === 'glimmerhop') c.croakT = 0; }
     const e = sin(clamp(c.showT / 1.8, 0, 1) * PI);
-    c.puff = key === 'puffalo' ? e : 0;
-    c.act = key === 'thornmaw' ? e * -0.7 : key === 'lantern_widow' ? e * 0.8 : key === 'shardback' ? min(1, e * 1.4) : key === 'mirewisp' || key === 'screechwing' ? e : key === 'gloamling' ? e * 0.15 : 0;
+    c.puff = key === 'puffalo' || key === 'prismback' || key === 'sporehulk' ? e : 0;
+    c.act = key === 'thornmaw' ? e * -0.7 : key === 'lantern_widow' ? e * 0.8 : key === 'shardback' ? min(1, e * 1.4) : key === 'mirewisp' || key === 'screechwing' || key === 'nullshade' || key === 'hoverling' || key === 'prism_stalker' ? e : key === 'arcsentry' ? sin(c.t * 0.9) * 0.8 : key === 'gloamling' ? e * 0.15 : 0;
   }
 
   /** Nearest enemy worth a companion's attention, measured from its owner (the focused player). */
@@ -633,7 +661,7 @@
       v = o.view = { id: 'foe' + o.id, foe: true, bit: 1, slowT: 0, beamCd: 0, coilCd: 0, lx: 0, ly: 0, lz: 0, held: null, mount: null, p: null };
       v.p = {
         dead: false, vel: [0, 0, 0], pitch: 0, yaw: 0,
-        hurt(dmg, from) { damage(o, dmg, o.x - from[0], o.z - from[2], { part: 'body', knock: 0.5 }); },
+        hurt(dmg, from) { damage(o, dmg, o.x - from[0], o.z - from[2], { part: 'body', knock: 0.5, pet: true }); },
         knock(x, y, z) { if (o.sp.mass < 5) { o.vx += x * 0.5; o.vy += y * 0.5; o.vz += z * 0.5; o.knockT = 0.25; } },
       };
     }
@@ -696,6 +724,7 @@
   const DUST = {
     mossback: K.moss2, lumifox: K.cyan, puffalo: K.woolB, skyray: K.jelC, glimmerhop: K.lampA, dunestrider: K.birdB, crystalhart: K.crysP, driftjelly: K.jelB,
     gloamling: K.gloC, thornmaw: K.petal, lantern_widow: K.lamp, shardback: K.shaC, mirewisp: K.mirC, screechwing: K.batC,
+    hoverling: K.cyan, prismback: K.crysP, petalwing: K.petal2, tidestrider: K.aqua, arcsentry: K.cyan, nullshade: K.voidC, sporehulk: K.spore, prism_stalker: K.crysB,
     cinderhulk: K.lava, frostwail: K.iceGlow, thornqueen: K.petal2, vorrakai: K.gold,
   };
 
@@ -757,7 +786,8 @@
       moveBody(c, dt);
     } else {
       const feet = W.get(floor(c.x), floor(c.y + 0.1), floor(c.z));
-      c.inWater = isLiquid(feet);
+      c.onWater = sp.skim ? skim(c) : false;
+      c.inWater = !c.onWater && isLiquid(feet);
       const k = damp(c.knockT > 0 ? 1.2 : c.onGround || c.inWater ? 11 : 2.5, dt);
       const drag = c.inWater ? (sp.swim ? 0.8 : 0.55) : 1;
       c.vx += (c.mx * drag - c.vx) * k; c.vz += (c.mz * drag - c.vz) * k;
@@ -765,7 +795,7 @@
         const deep = isLiquid(W.get(floor(c.x), floor(c.y + c.h * 0.55), floor(c.z)));
         c.vy += ((deep ? 2.6 : -0.7) - c.vy) * damp(5, dt);
         if (feet === GW.B.MAGMA && !c.tamed && !c.captive && !c.dead && !c.puppet && c.key !== 'cinderhulk') { c.hp -= 8 * dt; if (chance(12, dt)) spark(c.x, c.y + 0.5, c.z, 0, 2, 0, 0.6, 0.15, K.lava); if (c.hp <= 0) { c.noDrops = true; kill(c); } }
-      } else c.vy = max(-38, c.vy - 22 * c.gs * dt);
+      } else if (!c.onWater) c.vy = max(-38, c.vy - 22 * c.gs * dt);
       const wantsMove = c.mx * c.mx + c.mz * c.mz > 0.2;
       moveBody(c, dt);
       if (c.hitWall && wantsMove && !c.noAvoid) {
@@ -778,6 +808,17 @@
     }
     if (c.y < -6 && !c.captive) { if (c.tamed) { c.y = surface(c.x, c.z); c.vy = 0; } else { c.noDrops = true; c.dead = true; c.deadT = 99; } }
     c.stepOff += (0 - c.stepOff) * damp(12, dt);
+  }
+  /** Holds a water-walker on the surface. True while the water carries it. */
+  function skim(c) {
+    const x = floor(c.x), z = floor(c.z); let j = floor(c.y - 0.06);
+    if (W.get(x, j, z) !== GW.B.WATER) return false;
+    for (let i = 0; i < 5 && W.get(x, j + 1, z) === GW.B.WATER; i++) j++;
+    const top = j + 0.9;
+    if (c.vy > 0.5 || c.y > top + 0.12) return false;    // jumping, or still falling toward it
+    if (c.y < top - 0.35) { c.vy = 0.5; c.y += 0.06; } else { c.y = top; c.vy = 0; }
+    c.onGround = true;
+    return true;
   }
   /** Turns walkers away from magma, long drops and (for non-swimmers) water. */
   function lookAhead(c) {
@@ -856,7 +897,7 @@
         if (d > reach * 0.8) steer(c, dx, dz, c.sp.run); else { halt(c); c.wantYaw = yawTo(dx, dz); }
         if (d < reach + 0.8 && c.cd <= 0 && c.onGround) { c.vy = 6.2; c.onGround = false; c.vx += dx / (d || 1) * 3; c.vz += dz / (d || 1) * 3; c.cd = 1.1; c.act = 1; say(c, 'chirp', 0.6, 1.4); }
         if (c.act > 0 && d < reach + 0.3 && c.cd < 0.95 && foe.y < c.y + 3) {
-          c.act = 0; damage(foe, 6 * (0.5 + 0.5 * c.scale), dx, dz, { knock: 0.6, part: 'body' });
+          c.act = 0; damage(foe, 6 * (0.5 + 0.5 * c.scale), dx, dz, { knock: 0.6, part: 'body', pet: true });
           burst(foe.x, foe.y + foe.h * 0.5, foe.z, 6, K.cyan, 3, 0.09, 0.5);
         }
         return;
@@ -901,7 +942,7 @@
         // Wide slow loops, always turning the same way.
         c.wAng += c.side * dt * 0.22;
         steer(c, -sin(c.wAng), -cos(c.wAng), c.scare > 0 ? c.sp.run : c.sp.speed);
-        if ((c.wT -= dt) <= 0) { c.wT = 0.6; c.ty = min(108, surface(c.x + c.vx * 2, c.z + c.vz * 2) + 13 + sin(c.id) * 4); }
+        if ((c.wT -= dt) <= 0) { c.wT = 0.6; c.ty = min(ceiling() - 10, surface(c.x + c.vx * 2, c.z + c.vz * 2) + 13 + sin(c.id) * 4); }
         c.my = clamp((c.ty + sin(c.t * 0.4) * 2 + (c.scare > 0 ? 8 : 0) - c.y) * 0.5, -2.5, 3.5);
       }
       if (c.hitWall) c.my = 3.5;
@@ -918,6 +959,180 @@
       steer(c, -sin(c.wAng), -cos(c.wAng), c.scare > 0 ? 1.6 : c.sp.speed);
       c.my = clamp((c.hy + 2 + sin(c.t * 0.3 + c.id) * 1.2 - c.y) * 0.5, -0.7, 0.7) + max(0, sin(c.t * 2.2)) * 0.7 - 0.25;
       if (night < 0.2 && c.near > 12) { c.noDrops = true; kill(c); }
+    },
+
+    // ---------------------------------------------------------- strange fauna
+    hoverling(c, dt) {
+      c.scare = max(0, c.scare - dt); c.cd -= dt; c.act = max(0, c.act - dt * 3);
+      const hover = (y) => { c.my = clamp((y + sin(c.t * 1.9 + c.id) * 0.18 - c.y) * 2.2, -4, 4); if (c.hitWall) c.my = 2.5; };
+      if (c.scare > 0) { steer(c, c.x - px, c.z - pz, c.sp.run); hover(py + 3); return; }
+      if (c.sit) { halt(c); hover(groundNear(c.x, c.y, c.z, 0, 8) + 0.5); return; }
+      let foe = c.foe;
+      if (foe && (foe.dead || foe.removed || !isFoe(foe) || !c.tamed || !c.ownerHere || hypot(foe.x - px, foe.z - pz) > 16)) foe = c.foe = null;
+      if (!foe && c.tamed && c.ownerHere && (c.cd2 -= dt) <= 0) { c.cd2 = 0.4; foe = c.foe = findFoe(c); }
+      if (foe) {                                        // weak static zaps, from a safe distance
+        const dx = foe.x - c.x, dz = foe.z - c.z, d = hypot(dx, dz), hy = foe.y + foe.h * 0.5;
+        if (d > 4.5) steer(c, dx, dz, c.sp.run); else steer(c, -dz * c.side - dx * 0.3, dx * c.side - dz * 0.3, 1.6);
+        c.wantYaw = yawTo(dx, dz); hover(max(foe.y + 1.4, py + 0.8));
+        if (d < 6.5 && c.cd <= 0) {
+          c.cd = 1.5; c.act = 1; say(c, 'zap', 0.35, 1.8);
+          arc(c.x, c.y + 0.3 * c.scale, c.z, foe.x, hy, foe.z, K.cyan);
+          damage(foe, 2.5 * (0.5 + 0.5 * c.scale), dx, dz, { knock: 0.25, part: 'body', pet: true });
+        }
+        return;
+      }
+      if (alive && (c.tamed ? c.ownerHere : c.dist < 15)) { // hovers at your shoulder, watching
+        const a = c.t * 0.35 + c.id * 2, gx = px + cos(a) * 2.2 - c.x, gz = pz + sin(a) * 2.2 - c.z, d = hypot(gx, gz);
+        if (d > 0.4) steer(c, gx, gz, min(c.sp.run + 1.5, d * 1.3)); else halt(c);
+        facePlayer(c); hover(py + 1.5);
+      } else { wander(c, dt, c.sp.speed * 0.6); hover(groundNear(c.x, c.y, c.z, 0, 8) + 1.3); }
+    },
+
+    prismback(c, dt) {
+      c.scare = max(0, c.scare - dt);
+      if (!c.tamed && c.scare <= 0 && c.dist < 2.6 && alive && P.vel && hypot(P.vel[0], P.vel[2]) > 4.5) c.scare = 2.5;
+      c.puff += ((c.scare > 0 ? 1 : 0) - c.puff) * damp(7, dt);
+      if ((c.shedT -= dt) <= 0) {                       // an old crystal works loose
+        c.shedT = c.near < 40 ? rnd(120, 240) : 10;
+        if (c.near < 40) { dropItem('crystal_shard', c.x, c.y + 0.8, c.z, 1); say(c, 'crystal', 0.5, 1.5); burst(c.x, c.y + 1, c.z, 8, K.crysP, 2.5, 0.08, 0.7, 1, 4); }
+      }
+      if (c.scare > 0 || c.sit) { halt(c); return; }    // pulls into its shell
+      if (!animalBasics(c, dt)) wander(c, dt, c.sp.speed);
+    },
+
+    petalwing(c, dt) {
+      c.scare = max(0, c.scare - dt);
+      const lure = !c.tamed && heldKey === 'honeyfruit' && c.dist < 32 && alive, mine = c.tamed && c.ownerHere;
+      if (c.sit) { halt(c); c.my = clamp((groundNear(c.x, c.y, c.z, 0, 8) + 0.15 - c.y) * 1.5, -3, 3); return; }
+      if (lure || (mine && c.dist > 6 && c.dist < 80)) {
+        if (c.dist > 2.6) steer(c, px - c.x, pz - c.z, min(c.sp.run, c.dist * 0.7)); else { halt(c); facePlayer(c); }
+        c.my = clamp((py + (c.dist < 8 ? 0.7 : 3) - c.y) * 1.1, -4, 4);
+      } else if (mine) { halt(c); c.my = (py + 0.7 - c.y) * 0.8; } else {
+        // Drifts from flower to flower, dipping and rising.
+        if ((c.wT -= dt) <= 0) { c.wT = rnd(2, 5); c.wAng += rnd(-1.4, 1.4); c.ty = rnd(1.4, 5.5); }
+        steer(c, -sin(c.wAng), -cos(c.wAng), c.scare > 0 ? c.sp.run : c.sp.speed);
+        c.my = clamp((groundNear(c.x, c.y, c.z, 0, 14) + c.ty + (c.scare > 0 ? 6 : 0) - c.y) * 0.8, -2, 3);
+      }
+      c.my += sin(c.t * 5) * 0.4;
+      if (c.hitWall) c.my = 3;
+    },
+
+    tidestrider(c, dt) {
+      if (animalBasics(c, dt)) return;
+      wander(c, dt, c.sp.speed);
+      if (c.onWater && c.wGo) {                         // grazers prefer to stay out on the lagoon
+        const x = floor(c.x - sin(c.wAng) * 2.5), z = floor(c.z - cos(c.wAng) * 2.5);
+        if (W.get(x, floor(c.y - 0.3), z) !== GW.B.WATER) c.wAng += c.side * 2.5 * dt;
+      }
+    },
+
+    arcsentry(c, dt) {
+      c.cd -= dt; c.scare = max(0, c.scare - dt); c.turn = 2.6;
+      const dx = px - c.x, dz = pz - c.z;
+      if ((c.seenT -= dt) <= 0) {                       // seen = inside the searchlight (or already tracked) with a clear line
+        c.seenT = 0.12;
+        const off = abs(wrap(yawTo(dx, dz) - c.yaw - (c.st === 'idle' && c.scare <= 0 ? c.act : 0)));
+        c.seen = alive && c.dist < 26 && (F.foe || off < (c.scare > 0 ? 1.6 : 0.4) || c.dist < 3) && clearSight(F, c.x, c.y + SENTRY_EYE * c.scale, c.z);
+        if (c.seen) { if (c.scare <= 0) { say(c, 'robot', 0.8, 1.2); c.cd = max(c.cd, 0.5); } c.scare = 6; }
+      }
+      if (!alive) c.scare = 0;
+      if (c.st === 'idle') {
+        c.puff = 0;
+        if (c.scare > 0) {
+          c.act -= c.act * damp(8, dt);
+          if (c.dist > 13) steer(c, dx, dz, c.sp.speed); else if (c.dist < 6) steer(c, -dx, -dz, c.sp.speed * 0.8); else steer(c, -dz * c.side, dx * c.side, 1);
+          facePlayer(c);
+          if (c.cd <= 0 && c.seen && c.dist < 24 && abs(wrap(c.wantYaw - c.yaw)) < 0.5) { toState(c, 'aim'); say(c, 'beam_charge', 0.8, 1.1); say(c, 'warn', 0.5, 1.7); }
+        } else { c.act += (sin(c.t * 0.9) * 0.9 - c.act) * damp(5, dt); wander(c, dt, 0.9); }
+      } else if (c.st === 'aim') {                      // the shot always follows the visible line: this yaw and pitch
+        halt(c); c.act = clamp(c.stT, 0, 1);
+        const my = c.y + SENTRY_EYE * c.scale;
+        if (c.stT < 0.7) { c.turn = 7; facePlayer(c); c.pitchAim = clamp(atan2(py + 1 - my, max(0.6, c.dist)), -1.2, 1.2); } else c.wantYaw = null;
+        c.puff = 2 + c.pitchAim;
+        if (!alive) toState(c, 'idle');
+        else if (c.stT >= 1) {
+          const cp = cos(c.pitchAim), fx = -sin(c.yaw) * cp, fz = -cos(c.yaw) * cp, fy = sin(c.pitchAim), s = 0.6 * c.scale;
+          shoot('bolt', c, c.x + fx * s, my + fy * s, c.z + fz * s, fx, fy, fz, 30, 12, 0.3);
+          say(c, 'plasma', 0.8, 0.9); say(c, 'zap', 0.7, 0.7); c.vx = -fx * 3; c.vz = -fz * 3; c.knockT = 0.15;
+          toState(c, 'recoil'); c.cd = rnd(1.8, 3); c.side = -c.side;
+        }
+      } else { halt(c); c.puff = 0; c.act = max(0, 1 - c.stT * 2); if (c.stT > 0.6) toState(c, 'idle'); }
+    },
+
+    nullshade(c, dt) {
+      c.cd -= dt; c.exposed = c.st === 'tired';
+      const base = groundNear(c.x, c.y, c.z, 0, 8);
+      c.my = clamp((base + 0.45 + sin(c.t * 1.2) * 0.2 - c.y) * 2, -3, 3);
+      if (!alive || c.dist > 32) { c.act = max(0, c.act - dt); if (c.st !== 'idle') toState(c, 'idle'); wander(c, dt, 1); return; }
+      const dx = px - c.x, dz = pz - c.z;
+      if (c.st === 'idle') {
+        c.act = max(0, c.act - dt * 2);
+        if (c.dist > 9) steer(c, dx, dz, c.sp.speed); else steer(c, -dz * c.side - dx * 0.2, dx * c.side - dz * 0.2, 1.4);
+        if (c.cd <= 0 && c.dist < 12 && clearSight(F, c.x, c.y + 1, c.z)) { toState(c, 'pull'); c.cd2 = 0; c.count = 0; say(c, 'portal', 0.8, 0.6); say(c, 'warn', 0.5, 0.5); }
+      } else if (c.st === 'pull') {
+        halt(c); c.act = clamp(c.stT / 0.6, 0, 1);
+        if (c.stT > 0.6 && (c.cd2 -= dt) <= 0) {
+          c.cd2 = 0.2; let held = 0;
+          for (const v of targets) {                    // anything solid between you and it breaks the pull
+            const vx = c.x - v.x, vz = c.z - v.z, d = hypot(vx, vz);
+            if (!v.alive || d > 14 || !clearSight(v, c.x, c.y + 1, c.z)) continue;
+            held++; if (d > 1.4 && v.p.knock) { const k = 5 * min(1, (d - 1.2) / 2); v.p.knock(vx / d * k, 0, vz / d * k); }
+          }
+          c.count = held ? 0 : c.count + 1;
+        }
+        if (c.count >= 3) { toState(c, 'tired'); say(c, 'zap', 0.5, 0.5); } else if (c.stT > 2.8 || (c.stT > 1 && c.dist < 2.2)) { toState(c, 'pulse'); say(c, 'warn', 0.9, 0.7); }
+      } else if (c.st === 'pulse') {                    // folds tight, then snaps open
+        halt(c); c.act = 1 - smooth(c.stT / 0.7) * 0.9;
+        if (c.stT > 0.75) {
+          hitAll(c.x, c.y, c.z, 3.4, 1.5, 2.6, 13, 'a Nullshade', 8, 5);
+          burst(c.x, c.y + 1, c.z, 34, K.voidC, 9, 0.13, 0.6, 1, 0); burst(c.x, c.y + 1, c.z, 12, K.white, 7, 0.08, 0.6, 1, 0);
+          say(c, 'explode', 0.6, 0.7); quake(c.x, c.z, 0.4); toState(c, 'tired');
+        }
+      } else { halt(c); c.act = max(0, c.act - dt * 2); if (c.stT > 1.7) { toState(c, 'idle'); c.cd = rnd(2, 3.5); c.side = -c.side; } }
+      facePlayer(c);
+    },
+
+    sporehulk(c, dt) {
+      c.cd -= dt;
+      const dx = px - c.x, dz = pz - c.z;
+      if (c.st === 'idle') {
+        c.puff = max(0, c.puff - dt * 2);
+        if (!alive || c.dist > 28) { wander(c, dt, 1); return; }
+        if (c.dist > 2.2) steer(c, dx, dz, c.sp.speed); else { halt(c); facePlayer(c); }
+        if (c.dist < 3.6 && c.cd <= 0 && abs(py - c.y) < 2.5) { toState(c, 'inflate'); say(c, 'growl', 0.9, 0.6); say(c, 'warn', 0.6, 0.6); }
+      } else if (c.st === 'inflate') {
+        halt(c); facePlayer(c); c.puff = smooth(c.stT / 1.1);
+        if (c.stT > 1.2) {
+          toState(c, 'vent'); c.squashV = -5;
+          hazard('spore', c, c.x, c.y, c.z, 3.1, 7, 4, 'glowing spores');
+          say(c, 'hiss', 1, 0.5); say(c, 'splash', 0.6, 0.6); burst(c.x, c.y + 1, c.z, 34, K.spore, 6, 0.14, 1.1, 1, 1);
+        }
+      } else { halt(c); c.puff = max(0, 1 - c.stT * 4); if (c.stT > 1) { toState(c, 'idle'); c.cd = rnd(4.5, 6.5); } }
+    },
+
+    prism_stalker(c, dt) {
+      c.cd -= dt; c.exposed = c.st === 'tired';
+      const dx = px - c.x, dz = pz - c.z;
+      if (c.st === 'idle') {                            // unseen, circling
+        c.act = max(0, c.act - dt * 4);
+        if (!alive || c.dist > 30) { wander(c, dt, 1.6); return; }
+        const pullIn = clamp((c.dist - 6.5) * 0.35, -1, 1);
+        steer(c, -dz * c.side + dx * pullIn, dx * c.side + dz * pullIn, c.dist > 14 ? c.sp.speed * 1.2 : c.sp.speed);
+        if (c.hitWall) c.side = -c.side;
+        if (c.cd <= 0 && c.dist < 9 && c.onGround && abs(py - c.y) < 3 && clearSight(F, c.x, c.y + 0.9, c.z)) { toState(c, 'reveal'); say(c, 'crystal', 1, 1.3); say(c, 'warn', 0.6, 1.4); }
+      } else if (c.st === 'reveal') {
+        halt(c); facePlayer(c); c.turn = 9; c.act = smooth(c.stT / 0.5);
+        if (c.stT > 0.7) { toState(c, 'slash'); c.count = 0; this.stalkerLeap(c, clamp(c.dist * 2.4, 6, 14), 4.4); }
+      } else if (c.st === 'slash') {
+        halt(c); c.act = -sin(clamp((c.count ? c.stT - 0.55 : c.stT) / 0.4, 0, 1) * PI);
+        if (!c.count && c.stT > 0.55) { c.count = 1; c.fired = false; this.stalkerLeap(c, clamp(c.dist * 2.4, 3, 8), 2.6); }
+        const w = c.count ? c.stT - 0.55 : c.stT;
+        if (!c.fired && w > 0.1 && w < 0.45 && hitAll(c.x - sin(c.yaw) * 0.5, c.y, c.z - cos(c.yaw) * 0.5, 1.15, 0.8, 1.7, 8, 'a Prism Stalker')) { c.fired = true; say(c, 'hit', 0.8, 1.2); }
+        if (c.stT > 1.1) toState(c, 'tired');
+      } else { halt(c); c.turn = 6; c.act = 0; if (c.stT > 1.4) { toState(c, 'idle'); c.cd = rnd(2, 3.5); if (Math.random() < 0.5) c.side = -c.side; } }
+    },
+    stalkerLeap(c, speed, up) {
+      const d = c.dist || 1; c.vx = (px - c.x) / d * speed; c.vz = (pz - c.z) / d * speed; c.vy = up; c.onGround = false; c.knockT = 0.4; c.yaw = yawTo(px - c.x, pz - c.z); say(c, 'swing', 0.9, 1.4);
     },
 
     // ---------------------------------------------------------- monsters
@@ -1292,6 +1507,14 @@
     if (type === 'rock') hazard('mark', owner, tx, groundNear(tx, ty + 0.5, tz, 2, 8), tz, 1.7, time, 0, '');
     return p;
   }
+  /** Straight, fast shot along a unit direction. */
+  function shoot(type, owner, x, y, z, dx, dy, dz, speed, dmg, size) {
+    const p = getSlot(projectiles, MAX_PROJECTILES);
+    if (!p) return null;
+    initShot(p, shotCounter++, type, owner, x, y, z, size);
+    p.g = 0; p.vx = dx * speed; p.vy = dy * speed; p.vz = dz * speed; p.life = 1.2; p.dmg = dmg;
+    return p;
+  }
   function reflect(p, v) {
     const o = p.owner;
     p.back = true; p.life = 3; p.g = 0; p.by = v;
@@ -1301,18 +1524,21 @@
     p.vx = dx / d * 17; p.vy = dy / d * 17; p.vz = dz / d * 17;
     sfx('crit', p.x, p.y, p.z, 0.8, 1.3); burst(p.x, p.y, p.z, 10, p.type === 'orb' ? K.mirC : K.lava, 4, 0.1, 0.5);
   }
-  const shotColor = (p) => (p.type === 'orb' ? K.mirC : p.type === 'rock' ? K.lava : K.silk);
+  const shotColor = (p) => (p.type === 'orb' ? K.mirC : p.type === 'rock' ? K.lava : p.type === 'bolt' ? K.cyan : K.silk);
   function shotTrail(p, dt) { if (chance(28, dt)) spark(p.x, p.y, p.z, rnd(-0.4, 0.4), rnd(-0.4, 0.4), rnd(-0.4, 0.4), 0.5, p.size * 0.25, shotColor(p), p.type === 'web' ? 0.2 : 1, 0); }
   function updateProjectiles(dt) {
     for (let i = 0; i < projectiles.length; i++) {
-      const p = projectiles[i];
-      if (!p.on) continue;
+      const p = projectiles[i], n = p.type === 'bolt' ? max(1, Math.ceil(dt * 30 / 0.4)) : 1; // quick shots move in short steps
+      for (let k = 0; k < n && p.on; k++) flyShot(p, dt / n);
+    }
+  }
+  function flyShot(p, dt) {
       p.t += dt; p.life -= dt;
-      if (p.life <= 0) { p.on = false; continue; }
+      if (p.life <= 0) { p.on = false; return; }
       if (p.back && p.owner && !p.owner.dead) {          // returned shots home in
         const o = p.owner, dx = o.x - p.x, dy = o.y + o.h * 0.5 - p.y, dz = o.z - p.z, d = hypot(dx, dy, dz) || 1, k = damp(8, dt);
         p.vx += (dx / d * 17 - p.vx) * k; p.vy += (dy / d * 17 - p.vy) * k; p.vz += (dz / d * 17 - p.vz) * k;
-        if (d < o.hw + 0.8) { p.on = false; popShot(p); damage(o, p.type === 'rock' ? 24 : 15, dx, dz, { part: 'body' }); if (o.dead) bounty(o, p.by || L); continue; }
+        if (d < o.hw + 0.8) { p.on = false; popShot(p); damage(o, p.type === 'rock' ? 24 : 15, dx, dz, { part: 'body' }); if (o.dead) bounty(o, p.by || L); return; }
       }
       p.vy -= p.g * dt;
       p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
@@ -1322,11 +1548,10 @@
         let struck = null;
         if (p.loyal) struck = foeAt(p.x, p.y, p.z, p.size * 0.5 + 0.2);
         else for (const v of views) if (v.alive && (v.x - p.x) ** 2 + (v.z - p.z) ** 2 < r * r && p.y > v.y - 0.2 && p.y < v.y + 2) { struck = v; break; }
-        if (struck) { landShot(p, struck); continue; }
+        if (struck) { landShot(p, struck); return; }
       }
-      if (p.y < -4 || !W.loaded(floor(p.x), floor(p.z))) { p.on = false; continue; }
-      if (p.t > 0.08 && W.solid(floor(p.x), floor(p.y), floor(p.z))) landShot(p, null);
-    }
+      if (p.y < -4 || !W.loaded(floor(p.x), floor(p.z))) { p.on = false; return; }
+      if ((p.t > 0.08 || p.type === 'bolt') && W.solid(floor(p.x), floor(p.y), floor(p.z))) landShot(p, null);
   }
   function popShot(p) {
     burst(p.x, p.y, p.z, 14, shotColor(p), 5, 0.12, 0.6, p.type === 'web' ? 0.2 : 1);
@@ -1340,7 +1565,8 @@
       hazard('web', p.owner, p.x, groundNear(p.x, p.y + 0.4, p.z, 1, 4), p.z, 1.6, 6, 0, '');
       return;
     }
-    const r = p.type === 'rock' ? 1.4 : 0.8, cause = p.type === 'rock' ? 'the Cinderhulk\'s magma' : 'a Mirewisp';
+    const r = p.type === 'rock' ? 1.4 : 0.8, cause = p.type === 'rock' ? 'the Cinderhulk\'s magma' : p.type === 'bolt' ? 'an Arcsentry' : 'a Mirewisp';
+    if (p.type === 'bolt') { if (struck) { hurtView(struck, p.dmg, p.x, p.y, p.z, cause); if (struck.p.knock) struck.p.knock(p.vx * 0.12, 2, p.vz * 0.12); } return; }
     if (p.loyal) { if (struck) hurtView(struck, p.dmg, p.x, p.y, p.z, cause); return; }
     for (const v of views) if (v === struck || (v.alive && within(v, p.x, p.y, p.z, r, 1, 1.2))) hurtView(v, p.dmg, p.x, p.y, p.z, cause);
     if (p.type === 'rock') quake(p.x, p.z, 0.35);
@@ -1348,10 +1574,10 @@
   function hazard(type, owner, x, y, z, r, fuse, dmg, cause) {
     const h = getSlot(hazards, MAX_HAZARDS);
     if (!h) return null;
-    h.on = true; h.id = shotCounter++; h.sent = false; h.type = type; h.ownerId = owner ? owner.id : 0; h.loyal = !!(owner && owner.tamed); h.x = x; h.y = y; h.z = z; h.r = r; h.fuse = fuse; h.t = 0; h.dmg = dmg; h.cause = cause; h.mask = 0; h.done = false; h.spin = (h.id * 1.7) % TAU;
+    h.on = true; h.id = shotCounter++; h.sent = false; h.type = type; h.ownerId = owner ? owner.id : 0; h.loyal = !!(owner && owner.tamed); h.x = x; h.y = y; h.z = z; h.r = r; h.fuse = fuse; h.t = 0; h.dmg = dmg; h.cause = cause; h.mask = 0; h.done = false; h.next = 0.7; h.spin = (h.id * 1.7) % TAU;
     return h;
   }
-  const hazardLife = (h) => (h.type === 'ring' ? h.r / 9 : h.type === 'web' || h.type === 'mark' ? h.fuse : h.fuse + 0.5);
+  const hazardLife = (h) => (h.type === 'ring' ? h.r / 9 : h.type === 'web' || h.type === 'mark' || h.type === 'spore' ? h.fuse : h.fuse + 0.5);
   function updateHazards(dt) {
     for (let i = 0; i < hazards.length; i++) {
       const h = hazards[i];
@@ -1367,6 +1593,12 @@
         }
       } else if (h.type === 'web') {
         if (h.loyal) { const v = foeAt(h.x, h.y, h.z, h.r); if (v) slowView(v, 0.3); } else for (const v of views) if (v.alive && within(v, h.x, h.y, h.z, h.r, 0.3, 0.6)) slowView(v, 0.3);
+      } else if (h.type === 'spore') {                  // lingering cloud: bites every 0.8 s while you stay
+        sporeMotes(h, dt);
+        if (h.t >= h.next && h.t < h.fuse - 0.3) {
+          h.next += 0.8;
+          if (h.loyal) { for (const o of list) if (isFoe(o) && hypot(o.x - h.x, o.z - h.z) < h.r + o.hw && abs(o.y - h.y) < 2.5) damage(o, h.dmg, 0, 0, { part: 'body', pet: true }); } else for (const v of views) if (within(v, h.x, h.y, h.z, h.r - 0.3, 0.5, 2.2)) hurtView(v, h.dmg, h.x, h.y, h.z, h.cause);
+        }
       } else if (h.type !== 'mark' && !h.done && h.t >= h.fuse) { // ice, meteor, spike: marker, then impact
         h.done = true;
         const met = h.type === 'met';
@@ -1378,33 +1610,37 @@
     }
   }
 
-  // ----------------------------------------------------------- widow legs (IK)
-  // Eight feet are pinned in world space; a foot steps when its rest spot has drifted too far.
+  function sporeMotes(h, dt) { if (chance(14, dt)) { const a = rnd(TAU), r = sqrt(Math.random()) * h.r; spark(h.x + cos(a) * r, h.y + rnd(0.1, 1.6), h.z + sin(a) * r, rnd(-0.2, 0.2), 0.35, rnd(-0.2, 0.2), 1.5, 0.09, K.spore, 1, 0); } }
+
+  // ------------------------------------------------- planted legs (IK): widow, sentry
+  // Feet are pinned in world space; a foot steps when its rest spot has drifted too far.
   const LEG_ANG = [0.5, 1.1, 1.85, 2.55], home = [0, 0];
+  const RIGS = { lantern_widow: { n: 8, reach: 1.65, lift: 0.45 }, arcsentry: { n: 3, reach: 1.0, lift: 0.35 } };
   function legHome(c, i, o) {
-    const s = i & 1 ? 1 : -1, a = c.yaw - s * LEG_ANG[i >> 1], r = 1.65 * c.scale;
+    const rig = RIGS[c.key], s = i & 1 ? 1 : -1, a = rig.n === 3 ? c.yaw + PI / 3 + i * TAU / 3 : c.yaw - s * LEG_ANG[i >> 1], r = rig.reach * c.scale;
     o[0] = c.x - sin(a) * r + c.vx * 0.12; o[1] = c.z - cos(a) * r + c.vz * 0.12;
   }
   function initLegs(c) {
     c.legs = [];
-    for (let i = 0; i < 8; i++) { legHome(c, i, home); c.legs.push({ x: home[0], y: c.y, z: home[1], fx: home[0], fy: c.y, fz: home[1], tx: home[0], ty: c.y, tz: home[1], t: 1 }); }
+    for (let i = 0; i < RIGS[c.key].n; i++) { legHome(c, i, home); c.legs.push({ x: home[0], y: c.y, z: home[1], fx: home[0], fy: c.y, fz: home[1], tx: home[0], ty: c.y, tz: home[1], t: 1 }); }
   }
   function updateLegs(c, dt) {
+    const N = c.legs.length, lift = RIGS[c.key].lift;
     let movingA = 0, movingB = 0;
-    for (let i = 0; i < 8; i++) if (c.legs[i].t < 1) { if (((i >> 1) + (i & 1)) & 1) movingB++; else movingA++; }
+    for (let i = 0; i < N; i++) if (c.legs[i].t < 1) { if (((i >> 1) + (i & 1)) & 1) movingB++; else movingA++; }
     const reach = c.scale;
     const pace = 1 / clamp(0.24 - hypot(c.vx, c.vz) * 0.02, 0.1, 0.24);
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < N; i++) {
       const l = c.legs[i], groupB = ((i >> 1) + (i & 1)) & 1;
       if (l.t < 1) {
         l.t = min(1, l.t + dt * pace);
         const k = smooth(l.t);
-        l.x = lerp(l.fx, l.tx, k); l.z = lerp(l.fz, l.tz, k); l.y = lerp(l.fy, l.ty, k) + sin(l.t * PI) * 0.45 * reach;
+        l.x = lerp(l.fx, l.tx, k); l.z = lerp(l.fz, l.tz, k); l.y = lerp(l.fy, l.ty, k) + sin(l.t * PI) * lift * reach;
         continue;
       }
       legHome(c, i, home);
       const d = hypot(home[0] - l.x, home[1] - l.z), dy = abs(c.y - l.y);
-      if (d > 6) { l.x = home[0]; l.z = home[1]; l.y = c.y; } else if (((d > 0.55 * reach || dy > 1.6) && !(groupB ? movingA : movingB)) || d > 1.3 * reach) {
+      if (d > 6) { l.x = home[0]; l.z = home[1]; l.y = c.y; } else if (((d > 0.55 * reach || dy > 1.6) && !(N === 3 ? movingA + movingB : groupB ? movingA : movingB)) || d > 1.3 * reach) {
         l.fx = l.x; l.fy = l.y; l.fz = l.z; l.tx = home[0]; l.tz = home[1]; l.t = 0;
         l.ty = clamp(groundNear(l.tx, c.y, l.tz, 1.6, 2.5), c.y - 1.8, c.y + 1.6);
         if (groupB) movingB++; else movingA++;
@@ -1573,7 +1809,7 @@
         if (c.stT > 5) { c.gone = true; Creatures.boss = null; }
         break;
     }
-    if (c.st !== 'depart') c.y = clamp(c.y, ground + 0.6, 130);
+    if (c.st !== 'depart') c.y = clamp(c.y, ground + 0.6, ceiling() + 30);
     chain(c, dt, down);
     // Brushing against the flying body hurts a little.
     if (!down && c.st !== 'intro' && c.st !== 'depart') for (const v of views) {
@@ -1647,10 +1883,16 @@
     const part = o.part || (lastRay.creature === c && clock - lastRay.at < 0.15 ? lastRay.part : null);
     if (c.boss) { crit = crit || part === 'heart'; dealt = bossDamage(c, dmg, part); blocked = dealt === 0; } else {
       switch (c.key) {
-        case 'shardback': if (c.st === 'roll' || c.st === 'curl') { dealt = 0; blocked = true; } else if (c.st === 'stun') { dealt *= 2; crit = true; } else if (c.st !== 'tired') dealt *= 0.6; break;
+        case 'shardback': if (c.st === 'roll' || c.st === 'curl') { if (o.pet) dealt *= 0.35; else { dealt = 0; blocked = true; } } else if (c.st === 'stun') { dealt *= 2; crit = true; } else if (c.st !== 'tired') dealt *= 0.6; break;
         case 'cinderhulk': if (c.exposed) { dealt *= part === 'core' ? 2.2 : 1.2; crit = crit || part === 'core'; } else dealt *= part === 'core' ? 1.3 : 0.75; break;
         case 'frostwail': if (c.exposed) { dealt *= 1.6; crit = true; } break;
         case 'thornqueen': if (c.exposed) { dealt *= 1.8; crit = true; } else if (c.puff > 0.5) { dealt = 0; blocked = true; } else dealt *= 0.5; break;
+        case 'arcsentry': {                             // plated front, open vents behind
+          const l2 = hypot(dx || 0, dz || 0), behind = l2 > 0.001 && (dx * -sin(c.yaw) + dz * -cos(c.yaw)) / l2 > 0.45;
+          if (behind) { dealt *= 2; crit = true; } else dealt *= 0.65; c.scare = 6; break;
+        }
+        case 'nullshade': case 'prism_stalker': if (c.exposed) { dealt *= 1.4; crit = true; } break;
+        case 'prismback': if (c.puff > 0.6) dealt *= 0.3; c.scare = 3; break;
         case 'thornmaw': if (c.st === 'buried' && c.cd2 <= 0) { toState(c, 'rumble'); say(c, 'warn', 0.8, 0.8); } break;
       }
       c.hp -= dealt;
@@ -1735,17 +1977,17 @@
     if (!W.loaded(floor(c.x), floor(c.z))) return;
     const f = input.fwd || 0, s = input.strafe || 0, l = max(1, hypot(f, s)), yaw = input.yaw || 0, sy = sin(yaw), cy = cos(yaw);
     const dx = (-sy * f + cy * s) / l, dz = (-cy * f - sy * s) / l, moving = abs(f) + abs(s) > 0.01;
-    c.noAvoid = true; c.sit = false; c.scare = 0; c.wantYaw = moving || c.key === 'skyray' ? yaw - (f < 0 ? 0 : s / l * 0.5) : null;
-    if (c.key === 'skyray') {
-      const sp = input.sprint ? 17 : 10, pitch = P.pitch || 0, climb = f > 0 ? sin(pitch) : f < 0 ? -sin(pitch) * 0.4 : 0, flat = 1 - abs(climb) * 0.35;
-      c.mx = dx * sp * flat; c.mz = dz * sp * flat; c.my = climb * sp * 0.9 + (input.jump ? 6 : moving ? 0 : -0.25);
-      if (c.y > 125) c.my = min(c.my, 0);
+    c.noAvoid = true; c.sit = false; c.scare = 0; c.wantYaw = moving || c.sp.fly ? yaw - (f < 0 ? 0 : s / l * 0.5) : null;
+    if (c.sp.fly) {
+      const moth = c.key === 'petalwing', sp = moth ? (input.sprint ? 11 : 7) : input.sprint ? 17 : 10, pitch = P.pitch || 0, climb = f > 0 ? sin(pitch) : f < 0 ? -sin(pitch) * 0.4 : 0, flat = 1 - abs(climb) * 0.35;
+      c.mx = dx * sp * flat; c.mz = dz * sp * flat; c.my = climb * sp * (moth ? 0.7 : 0.9) + (input.jump ? (moth ? 4 : 6) : moth ? -0.7 : moving ? 0 : -0.25); // a petalwing always glides gently down
+      if (c.y > ceiling() + 26) c.my = min(c.my, 0);
       c.turn = 4;
     } else {
-      const strider = c.key === 'dunestrider', sp = (strider ? (input.sprint ? 15.5 : 10) : (input.sprint ? 6.2 : 4.6)) * (f < 0 ? 0.5 : 1);
-      c.mx = dx * sp; c.mz = dz * sp; c.turn = strider ? 9 : 4;
+      const strider = c.key === 'dunestrider', tide = c.key === 'tidestrider', sp = (strider ? (input.sprint ? 15.5 : 10) : tide ? (c.onWater ? (input.sprint ? 15 : 10) : (input.sprint ? 8 : 5.4)) : (input.sprint ? 6.2 : 4.6)) * (f < 0 ? 0.5 : 1);
+      c.mx = dx * sp; c.mz = dz * sp; c.turn = strider ? 9 : tide ? 6 : 4;
       c.gs = strider && c.vy < 0 && input.jump ? 0.35 : 1;         // the strider can flutter down
-      if (input.jump && (c.onGround || c.inWater)) { c.vy = strider ? 10.5 : 7.2; c.onGround = false; c.squashV = 3; say(c, 'jump', 0.5, 0.8); }
+      if (input.jump && (c.onGround || c.inWater)) { c.vy = strider ? 10.5 : tide ? 8.4 : 7.2; c.onGround = false; c.squashV = 3; say(c, 'jump', 0.5, 0.8); }
     }
     physics(c, dt);
     c.dist = c.near = 0; ambient(c, dt); animate(c, dt);
@@ -1754,7 +1996,7 @@
   /** World position for the rider's feet. */
   function seat(c, o) {
     o = o || [0, 0, 0];
-    const back = c.key === 'skyray' ? 0 : 0.12;
+    const back = c.sp.fly ? 0 : 0.12;
     o[0] = c.x + sin(c.yaw) * back; o[1] = c.y + c.stepOff + c.seatY + c.bob * c.scale; o[2] = c.z + cos(c.yaw) * back;
     return o;
   }
@@ -1789,6 +2031,26 @@
       case 'skyray': { const v = hypot(c.vx, c.vz); if (v > 1.5 && chance(9 + v * 2, dt)) { const s = Math.random() < 0.5 ? 1 : -1; spark(c.x + cos(c.yaw) * s * 1.9, c.y + 0.3, c.z - sin(c.yaw) * s * 1.9, 0, -0.1, 0, 1.5, 0.09, Math.random() < 0.5 ? K.cyan : K.violet, 1, 0); } break; }
       case 'driftjelly': if (near && chance(2.5, dt)) spark(c.x + rnd(-0.4, 0.4), c.y, c.z + rnd(-0.4, 0.4), 0, -0.3, 0, 1.6, 0.06, K.jelC, 1, 0); break;
       case 'gloamling': c.glow += ((c.seen ? 1 : 0) - c.glow) * damp(10, dt); break;
+      case 'hoverling': c.glow += ((c.tamed ? 1 : 0) - c.glow) * damp(3, dt); if (near && chance(5, dt)) spark(c.x + rnd(-0.1, 0.1), c.y + 0.05, c.z + rnd(-0.1, 0.1), 0, -0.8, 0, 0.5, 0.05, K.cyan, 1, 0); break;
+      case 'prismback': if (near && chance(7, dt)) { const a = rnd(TAU); spark(c.x + cos(a) * 0.4, c.y + rnd(0.3, 1.2), c.z + sin(a) * 0.4, cos(a) * 1.6, 0.8, sin(a) * 1.6, 0.8, 0.07, [K.crysP, K.crysB, K.jelC, K.pollen, K.coral][floor(rnd(5))], 1, 0); } break;
+      case 'petalwing': if (near && chance(2.5 + hypot(c.vx, c.vz) * 0.8, dt)) spark(c.x + rnd(-1.1, 1.1), c.y + 0.4, c.z + rnd(-1.1, 1.1), rnd(-0.4, 0.4), -0.4, rnd(-0.4, 0.4), 2.2, 0.1, Math.random() < 0.5 ? K.petal2 : K.petal, 0.35, 0.3); break;
+      case 'tidestrider': if (near && hypot(c.vx, c.vz) > 2.5 && W.get(floor(c.x), floor(c.y - 0.2), floor(c.z)) === GW.B.WATER && chance(6 + hypot(c.vx, c.vz) * 3, dt)) spark(c.x + rnd(-0.5, 0.5), c.y + 0.1, c.z + rnd(-0.5, 0.5), -c.vx * 0.2 + rnd(-1, 1), rnd(1.5, 3), -c.vz * 0.2 + rnd(-1, 1), 0.6, 0.1, K.jelC, 0.4, 8); break;
+      case 'arcsentry':
+        if (c.st === 'aim' && c.puff < 0.4) c.puff = c.puffTo || c.puff; // guests: jump straight to the sent pitch
+        if (c.st === 'aim' && chance(30 * c.act, dt)) { const a = rnd(TAU); spark(c.x - sin(c.yaw) * 0.9 + cos(a) * 0.5, c.y + (SENTRY_EYE + sin(a) * 0.5) * c.scale, c.z - cos(c.yaw) * 0.9 + sin(a) * 0.5, -cos(a) * 1.8, -sin(a) * 1.8, -sin(a) * 1.8, 0.28, 0.07, K.cyan, 1, 0); }
+        if (near && chance(3, dt)) spark(c.x + sin(c.yaw) * 0.5, c.y + 1.4 * c.scale, c.z + cos(c.yaw) * 0.5, sin(c.yaw), 0.5, cos(c.yaw), 0.7, 0.06, K.lava, 1, 0);
+        break;
+      case 'nullshade':
+        if (c.st === 'pull' && c.stT > 0.4) for (let i = 0; i < 2; i++) if (chance(40, dt)) { const a = rnd(TAU), r = rnd(3, 8); spark(c.x + cos(a) * r, c.y + rnd(0.2, 2), c.z + sin(a) * r, -cos(a) * r * 1.5, 0, -sin(a) * r * 1.5, 0.6, 0.09, i ? K.voidC : K.white, 1, 0); }
+        if (near && chance(4, dt)) spark(c.x + rnd(-0.3, 0.3), c.y + rnd(0.2, 1.6), c.z + rnd(-0.3, 0.3), 0, 0.3, 0, 0.9, 0.05, K.voidC, 1, 0);
+        break;
+      case 'sporehulk': if (near && chance(3 + c.puff * 26, dt)) { const a = rnd(TAU); spark(c.x + cos(a) * 0.7, c.y + rnd(0.6, 1.6), c.z + sin(a) * 0.7, cos(a) * 0.4, 0.5, sin(a) * 0.4, 1.2, 0.08, K.spore, 1, 0); } break;
+      case 'prism_stalker': {                           // visibility: shimmer while stalking, solid before it strikes
+        const show = c.captive ? 1 - c.act * 0.9 : c.tamed || c.dead || c.st === 'reveal' || c.st === 'slash' || c.st === 'tired' ? 1 : c.hurt > 0 ? 0.6 : 0.04;
+        c.glow += (show - c.glow) * damp(c.st === 'reveal' ? 9 : 4, dt);
+        if (near && c.glow < 0.5 && chance(4, dt)) spark(c.x + rnd(-0.4, 0.4), c.y + rnd(0.3, 1.2), c.z + rnd(-0.4, 0.4), 0, 0.1, 0, 0.35, 0.11, [K.white, K.crysP, K.crysB][floor(rnd(3))], 1, 0);
+        break;
+      }
       case 'thornmaw': {
         const up = c.st !== 'buried' && c.st !== 'rumble'; c.h = (up ? c.sp.h : 0.45) * c.scale;
         c.open = clamp(c.open + (up ? 6 : -3) * dt, 0, 1);
@@ -1866,6 +2128,16 @@
     if (src) for (const k of src) { const s = species[k]; if (s && s.hostile === hostile && !s.elite && !s.boss) o.push(k); }
     return o;
   }
+  // Machines and stranger things keep their own hours: in these places they hunt by day as well.
+  const STRANGE = new Set(['circuit_flats', 'skyfall_wreck', 'prism_wastes', 'the_shatter', 'lumen_mire']);
+  const strangeAt = (x, z) => { const g = GW.worldgen, b = g && g.biomeAt && g.biomeAt(floor(x), floor(z)); return !!b && STRANGE.has(b.key); };
+  const firstDay = () => !!GW.time && GW.time.day === 0;
+  let homeGen = null, homePos = null;
+  function nearHome(x, z) {
+    const g = GW.worldgen;
+    if (homeGen !== g) { homeGen = g; homePos = g && g.spawn ? g.spawn() : null; }
+    return !!homePos && hypot(x - homePos[0], z - homePos[2]) < 120;
+  }
   function naturalSpawns(dt) {
     if ((spawnT -= dt) > 0) return;
     spawnT = 0.7 / views.length;
@@ -1883,13 +2155,22 @@
     if (animals < 14 && animalsAll < 14 + extra * 8) trySpawnAnimal(gen, 14 - animals);
     if (Creatures.boss || monstersAll >= 12 + extra * 7) return;
     const buried = W.skyLight(floor(px), floor(py + 1), floor(pz)) <= 3 && surface(px, pz) - py > 5;
-    if (monsters < (buried ? 9 : night > 0.45 ? 12 : 0)) trySpawnMonster(gen, buried, 12 - monsters);
+    const byDay = !buried && night <= 0.45;
+    let cap = buried ? 9 : byDay ? (strangeAt(px, pz) ? 6 : 0) : 12;
+    if (firstDay()) cap = min(cap, 5 - (monstersAll - monsters)); // a gentle first night
+    if (monsters < cap) trySpawnMonster(gen, buried, cap - monsters, byDay);
   }
   function trySpawnAnimal(gen, room) {
     const a = rnd(TAU), r = rnd(24, 52), x = floor(px + cos(a) * r), z = floor(pz + sin(a) * r);
     if (!W.loaded(x, z)) return;
     const y = surface(x, z);
     if (W.get(x, y - 1, z) === GW.B.WATER || W.get(x, y, z) === GW.B.WATER) {
+      const b = gen.biomeAt(x, z);
+      if (b && b.animals && b.animals.includes('tidestrider') && countKey('tidestrider') < 4 && Math.random() < 0.6) {
+        let top = y - 1; while (W.get(x, top + 1, z) === GW.B.WATER && top < y + 40) top++;
+        group('tidestrider', x, top + 1, z, min(room, irnd(1, 3)), true);
+        return;
+      }
       if (night > 0.5 && countKey('driftjelly') < 6) {
         let top = y; while (W.get(x, top, z) === GW.B.WATER && top < y + 40) top++;
         group('driftjelly', x, top + 0.5, z, min(room, irnd(2, 4)), true);
@@ -1899,11 +2180,11 @@
     const biome = gen.biomeAt(x, z), keys = filterKeys(biome && biome.animals, false, animalsNow);
     const key = Math.random() < 0.1 ? 'skyray' : keys.length ? keys[floor(rnd(keys.length))] : null;
     if (!key || key === 'driftjelly') return;
-    if (key === 'skyray') { if (countKey(key) < 3) group(key, x, min(100, y + 14), z, 1, true); return; }
+    if (key === 'skyray') { if (countKey(key) < 3) group(key, x, min(ceiling() - 14, y + 14), z, 1, true); return; }
     if (countKey(key) < 6) group(key, x, y, z, min(room, irnd(species[key].pack[0], species[key].pack[1])), false);
   }
   function countKey(key) { let n = 0; for (const c of list) if (c.key === key && !c.dead && !c.tamed && !c.captive && hypot(c.x - px, c.z - pz) < 80) n++; return n; }
-  function trySpawnMonster(gen, underground, room) {
+  function trySpawnMonster(gen, underground, room, byDay) {
     const a = rnd(TAU), r = underground ? rnd(21, 34) : rnd(24, 48), x = floor(px + cos(a) * r), z = floor(pz + sin(a) * r);
     if (!W.loaded(x, z)) return;
     let y;
@@ -1914,9 +2195,14 @@
       y = surface(x, z);
       if (isLiquid(W.get(x, y - 1, z)) || isLiquid(W.get(x, y, z))) return;
     }
-    if (W.blockLight(x, y, z) >= 6 || W.light(x, y, z) > 0.62 || totemNear(x, y, z, 18)) return;
-    const biome = gen.biomeAt(x, z), keys = filterKeys(biome && biome.monsters, true, monstersNow);
+    const biome = gen.biomeAt(x, z), strange = !!biome && STRANGE.has(biome.key);
+    if (byDay && !strange) return;
+    // These lands glow by themselves, so only strong lamplight keeps things away there.
+    if (W.blockLight(x, y, z) >= (strange ? 10 : 6) || (!strange && W.light(x, y, z) > 0.62) || totemNear(x, y, z, 18)) return;
+    const keys = filterKeys(biome && biome.monsters, true, monstersNow);
     if (underground && !keys.includes('screechwing')) keys.push('screechwing');
+    const gentle = firstDay() && nearHome(x, z);
+    for (let i = keys.length - 1; i >= 0; i--) if ((byDay && !species[keys[i]].scifi) || (gentle && (keys[i] === 'lantern_widow' || keys[i] === 'shardback'))) keys.splice(i, 1);
     if (!keys.length) return;
     const key = keys[floor(rnd(keys.length))], air = key === 'screechwing' && !underground;
     if (countKey(key) >= (key === 'gloamling' ? 7 : 4)) return;
@@ -1960,7 +2246,7 @@
       if (c.sp.elite) { rescale(c); if (nearestPlayer(c.hx, c.hz) > 75) removeAt(i); continue; }
       const near = nearestPlayer(c.x, c.z);
       if (near > (c.sp.hostile ? 72 : 88) || (near > 48 && !W.loaded(floor(c.x), floor(c.z)))) { removeAt(i); continue; }
-      if (c.sp.hostile && !c.summoned && night < 0.15 && !c.cave && W.skyLight(floor(c.x), floor(c.y + 1), floor(c.z)) > 9 && (c.fadeT -= 0.5) <= 0) { c.noDrops = true; kill(c); } // dawn unravels the Gloam
+      if (c.sp.hostile && !c.summoned && night < 0.15 && !c.cave && !(c.sp.scifi && strangeAt(c.x, c.z)) && W.skyLight(floor(c.x), floor(c.y + 1), floor(c.z)) > 9 && (c.fadeT -= 0.5) <= 0) { c.noDrops = true; kill(c); } // dawn unravels the Gloam
     }
   }
 
@@ -2140,6 +2426,7 @@
       case 'q': quakeLocal(e[1], e[2], e[3]); break;
       case 't': if (e[2] === undefined || e[2] === L.id) toastLocal(e[1]); break;
       case 'c': clearShots(e[1]); break;
+      case 'l': arcLocal(e[1], e[2], e[3], e[4], e[5], e[6], COLORS[e[7]] || K.cyan); break;
       case 'h': { const c = index.get(e[1]); if (c) { c.tameGlow = 2.5; heartMotes(c); } break; }
     }
   }
@@ -2197,7 +2484,7 @@
     }
     focusOn(L);
     for (const p of projectiles) if (p.on) { p.t += dt; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; shotTrail(p, dt); }
-    for (const h of hazards) if (h.on && (h.t += dt) > hazardLife(h)) h.on = false;
+    for (const h of hazards) if (h.on) { if (h.type === 'spore') sporeMotes(h, dt); if ((h.t += dt) > hazardLife(h)) h.on = false; }
   }
   function updateBossPuppet(c, dt) {
     c.t += dt; c.hurt = max(0, c.hurt - dt); c.halo = min(1, c.halo + dt * 0.4); if (c.dead) c.deadT += dt;
@@ -2498,6 +2785,130 @@
       for (let i = 0; i < 7; i++) { const an = (i - 3) * 0.4; BR(sin(an) * 0.24, 0.62 + cos(an) * 0.08, 0, 0.1, 0, -an, 0.07, 0.34 + (i & 1 ? 0 : 0.2), 0.07, i & 1 ? K.thorn : K.quC, i & 1 ? 0 : 0.35); } pop();
       pop();
     },
+
+    hoverling(c) {
+      const v = clamp(hypot(c.vx, c.vz) * 0.08, 0, 0.4), f = sin(c.t * 7) * 0.35, e = 0.8 + sin(c.t * 3) * 0.12 + c.act * 0.5, lit = c.tamed ? 1.3 : 0.8, look = c.headYaw * 0.06, lookY = c.headPitch * 0.05;
+      push(); T(0, 0.3 + sin(c.t * 2.3) * 0.02, 0); RX(-v); RZ(-c.bank * 0.6);
+      B(0, 0, 0, 0.36, 0.3, 0.32, K.pearl); B(0, 0, 0.01, 0.42, 0.2, 0.28, K.pearl2); B(0, 0.02, 0.02, 0.27, 0.37, 0.26, K.pearl); B(0, 0.02, 0.15, 0.24, 0.22, 0.1, K.pearl2); B(0, 0.19, 0.02, 0.12, 0.04, 0.16, K.cyan, lit); // shell
+      B(0, 0.01, -0.165, 0.25, 0.25, 0.03, K.ink); B(look, 0.01 + lookY, -0.182, 0.18, 0.18 * c.eye, 0.02, K.cyan, e); B(look * 1.3, 0.01 + lookY * 1.3, -0.194, 0.085, 0.1 * c.eye, 0.02, K.ink); B(look + 0.05, 0.06 + lookY, -0.205, 0.04, 0.04 * c.eye, 0.01, K.white, 1); // the one eye
+      B(0, 0.15 - (1 - c.eye) * 0.08, -0.17, 0.27, 0.05, 0.05, K.pearl2);
+      for (let s = -1; s <= 1; s += 2) {
+        push(); T(s * 0.19, 0.02, 0.02); RZ(s * (0.15 + f)); RY(-s * 0.25); for (let i = 0; i < 3; i++) { B(s * 0.075, 0, 0.02 * i, 0.16, 0.025, 0.2 - i * 0.045, i & 1 ? K.fin2 : K.fin, 0.15 + i * 0.25); T(s * 0.14, 0, 0.02); RZ(s * f * 0.6); } pop(); // soft side fins
+        push(); T(s * 0.09, 0.19, -0.02); RZ(-s * 0.35 + c.tail * 0.3); RX(0.3 + sin(c.t * 4 + s) * 0.08); B(0, 0.07, 0, 0.022, 0.15, 0.022, K.pearl2); B(0, 0.16, 0, 0.055, 0.055, 0.055, K.cyan, e); pop();
+      }
+      push(); T(0, 0.02, 0.19); RY(c.tail * 0.8 + sin(c.t * 5) * 0.2); B(0, 0.02, 0.09, 0.03, 0.16, 0.2, K.fin, 0.2); B(0, 0.04, 0.2, 0.025, 0.24, 0.12, K.fin2, 0.5); pop();
+      push(); T(0, -0.19, 0); RY(c.t * 6); for (let i = 0; i < 4; i++) { RY(PI / 2); B(0.1, 0, 0, 0.1, 0.025, 0.06, K.cyan, lit); } B(0, 0.01, 0, 0.1, 0.05, 0.1, K.pearl2); pop();
+      pop();
+    },
+
+    prismback(c) {
+      const hide = c.puff, out1 = 1 - hide * 0.75, g = c.gait, cols = [K.crysP, K.crysB, K.jelC, K.pollen, K.coral, K.violet];
+      for (let i = 0; i < 6; i++) { const z = (-0.55 + i * 0.24) * out1, w = 0.44 - abs(i - 2.2) * 0.05, y = 0.1 + max(0, sin(c.walk * 2 - i * 0.9)) * 0.04 * g; B(0, y, z, w, 0.2 - i * 0.008, 0.27, i & 1 ? K.slugA : K.slugB); B(0, 0.03, z, w + 0.1, 0.05, 0.24, K.slugC, 0.12); } // rippling foot
+      push(); T(0, 0.2, -0.55 * out1); RY(c.headYaw * 0.5 * out1); RX(0.2 - c.headPitch * 0.3);
+      const nk = 0.34 * out1 + 0.03; B(0, nk / 2, -0.05, 0.24, nk, 0.22, K.slugB); B(0, nk, -0.13, 0.28, 0.2 * out1 + 0.03, 0.28, K.slugA); B(0, nk - 0.06, -0.27, 0.18, 0.05, 0.04, K.slugC);
+      for (let s = -1; s <= 1; s += 2) { push(); T(s * 0.09, nk + 0.08, -0.16); RZ(-s * (0.25 + sin(c.t * 1.3 + s) * 0.1)); RX(-0.15 + sin(c.t * 1.7) * 0.06); const st = 0.3 * out1 + 0.02; B(0, st / 2, 0, 0.05, st, 0.05, K.slugB); B(0, st, 0, 0.12, 0.12, 0.12, K.white, 0.25); B(0, st, -0.055, 0.06, 0.08 * c.eye, 0.03, K.ink); pop(); B(s * 0.12, nk - 0.03, -0.27, 0.03, 0.03, 0.12 * out1 + 0.01, K.slugC, 0.3); } pop();
+      push(); T(0, 0.2 - hide * 0.14, 0.12); RX(sin(c.walk * 2) * 0.02 * g);                 // the stepped shell winds upward
+      for (let i = 0; i < 6; i++) {
+        const w = 0.86 - i * 0.125, y = 0.08 + i * 0.15, col = cols[i], e = 0.12 + max(0, sin(c.t * 1.8 - i * 0.9)) ** 3 * 0.8;
+        push(); T(sin(i * 0.8) * 0.03, y, i * 0.02); RY(i * 0.26); B(0, 0, 0, w, 0.16, w, i & 1 ? K.crys2 : K.crys1, 0.05); B(0, 0.07, 0, w * 0.92, 0.04, w * 1.03, col, e); B(0, 0.07, 0, w * 1.03, 0.04, w * 0.92, col, e);
+        if (i < 4) BR(w * 0.5, 0.02, 0, 0, 0.785, -0.6, 0.12, 0.2, 0.12, col, e); pop();
+      }
+      BR(0, 1.02, 0.12, 0.15, c.t * 0.5, 0, 0.13, 0.26, 0.13, K.white, 0.7); pop();
+    },
+
+    petalwing(c) {
+      const sit = c.sitK, fl = sin(c.t * (c.riderId !== null ? 5 : 6.5)) * (1 - sit * 0.85), up = 0.25 + fl * 0.6 + sit * 0.8, v = clamp(hypot(c.vx, c.vz) * 0.03, 0, 0.3);
+      push(); T(0, 0.36 - fl * 0.05, 0); RX(-v * 0.5); RZ(-c.bank * 0.7);
+      B(0, 0, -0.1, 0.44, 0.38, 0.5, K.fuzzA); B(0, 0.08, -0.12, 0.52, 0.2, 0.42, K.fuzzB); B(0, 0.16, -0.36, 0.46, 0.2, 0.14, K.fuzzB); B(0, -0.12, -0.1, 0.3, 0.14, 0.4, K.fuzzB); // thorax and ruff
+      push(); T(0, -0.02, 0.14); for (let i = 0; i < 4; i++) { RX(-0.1 + sin(c.t * 2 - i) * 0.05); RY(c.tail * 0.25); B(0, 0, 0.13, 0.36 - i * 0.06, 0.32 - i * 0.055, 0.26, i & 1 ? K.fuzzB : K.fuzzA); B(0, 0.15 - i * 0.03, 0.13, 0.2 - i * 0.03, 0.05, 0.12, K.pollen, 0.45); T(0, 0, 0.22); } pop();
+      push(); T(0, 0.06, -0.42); RY(c.headYaw * 0.5); RX(c.headPitch * 0.4); B(0, 0, -0.13, 0.34, 0.3, 0.28, K.fuzzB); B(0, -0.09, -0.29, 0.14, 0.08, 0.08, K.horn); eyes(c, 0.16, 0.03, -0.19, 0.17, K.eyeP, 0.5);
+      for (let s = -1; s <= 1; s += 2) { push(); T(s * 0.09, 0.14, -0.16); RZ(-s * 0.45); RX(-0.4 + sin(c.t * 2.6 + s) * 0.12); for (let i = 0; i < 3; i++) { B(0, 0.08, 0, 0.03, 0.18, 0.03, K.petal2); B(0, 0.09, 0, 0.17 - i * 0.045, 0.03, 0.04, K.petal2, 0.2); T(0, 0.15, 0); RX(-0.25); } B(0, 0.02, 0, 0.07, 0.07, 0.07, K.pollen, 0.9); pop(); } pop();
+      for (let s = -1; s <= 1; s += 2) {
+        push(); T(s * 0.2, 0.12, -0.14); RZ(s * up);
+        for (let i = 0; i < 3; i++) { push(); RY(s * (0.5 - i * 0.42)); B(s * 0.62, 0, 0, 1.1, 0.045, 0.42, i & 1 ? K.petal2 : K.petal, 0.12); B(s * 1.16, 0.005, 0, 0.3, 0.04, 0.3, K.petal2, 0.2); B(s * 0.55, 0.03, 0, 0.85, 0.025, 0.08, K.blush, 0.3); B(s * 1.0, 0.03, 0, 0.13, 0.03, 0.13, K.pollen, 0.8); pop(); } // three overlapping petals
+        pop();
+        push(); T(s * 0.18, 0.02, 0.1); RZ(s * (up * 0.8 - 0.1)); for (let i = 0; i < 2; i++) { push(); RY(s * (-0.65 - i * 0.45)); B(s * 0.42, 0, 0, 0.72, 0.04, 0.36, i ? K.blush : K.petal2, 0.12); B(s * 0.72, 0.02, 0, 0.12, 0.03, 0.12, K.crysB, 0.8); pop(); } pop();
+        for (let i = 0; i < 3; i++) BR(s * 0.14, -0.24, -0.26 + i * 0.17, 0.3 + sin(c.t * 3 + i) * 0.1, 0, s * 0.35, 0.05, 0.2, 0.05, K.horn);
+      }
+      if (c.tamed) { B(0, 0.24, -0.02, 0.4, 0.06, 0.34, K.cloth); B(0, 0.22, -0.02, 0.56, 0.05, 0.12, K.leather); }
+      pop();
+    },
+
+    tidestrider(c) {
+      const w = c.walk, g = c.gait, graze = c.dist > 8 && c.riderId === null && !c.captive ? smooth(sin(c.t * 0.32 + c.id) * 2 - 0.7) * (1 - g) : 0, sit = c.sitK;
+      push(); T(0, c.bob - sit * 0.55 + sin(c.t * 1.2) * 0.015, 0); RZ(sin(w) * 0.03 * g);
+      for (let i = 0; i < 4; i++) { const s = i & 1 ? 1 : -1, fr = i < 2, ph = i === 0 || i === 3 ? 0 : PI, a = sin(w + ph) * 0.5 * g; leg(s * 0.28, 1.05, fr ? -0.42 : 0.42, a - sit * 1.1, max(0, -cos(w + ph)) * 0.7 * g + sit * 2, 0.5, 0.52, 0.13, K.tideA, K.tideB, 0, K.tideC); push(); T(s * 0.28, 1.05, fr ? -0.42 : 0.42); RX(a - sit * 1.1); T(0, -0.5, 0); RX(max(0, -cos(w + ph)) * 0.7 * g + sit * 2); B(0, -0.52, -0.05, 0.36, 0.05, 0.44, K.tideC, 0.25); B(0, -0.5, -0.24, 0.24, 0.05, 0.14, K.tideC, 0.25); pop(); } // broad skimming pads
+      B(0, 1.2, 0, 0.68, 0.5, 1.2, K.tideA); B(0, 1.28, 0.02, 0.56, 0.5, 1.02, K.tideB); B(0, 0.98, 0, 0.5, 0.16, 1.0, K.tideD); B(0, 1.2, -0.6, 0.48, 0.42, 0.22, K.tideA);
+      for (let s = -1; s <= 1; s += 2) for (let i = 0; i < 4; i++) B(s * 0.345, 1.24 - (i & 1) * 0.12, -0.42 + i * 0.27, 0.02, 0.09, 0.13, K.aqua, 0.5 + sin(c.t * 2 - i) * 0.25);
+      push(); T(0, 1.32, -0.6); let bend = 0; const n = 6;
+      for (let i = 0; i < n; i++) { const r = lerp(i < 2 ? -0.5 : 0.2, i < 3 ? -0.75 : -0.12, graze) + (i === 0 ? -0.1 : 0) + sin(c.t * 1.1 - i * 0.5) * 0.02; bend += r; RX(r); RY(c.headYaw * 0.12 * (1 - graze)); const s = 0.28 - i * 0.025; B(0, 0.14, 0, s, 0.32, s, i & 1 ? K.tideB : K.tideA); B(0, 0.14, s * 0.52, 0.04, 0.2, 0.13, K.fin2, 0.35); B(0, 0.14, -s * 0.5, s * 0.6, 0.26, 0.03, K.tideD); T(0, 0.27, 0); }
+      RX(-bend - graze * 0.7); RY(c.headYaw * 0.4); RX(c.headPitch * 0.4 * (1 - graze)); B(0, 0.06, -0.12, 0.25, 0.24, 0.36, K.tideA); B(0, 0.0, -0.38, 0.22, 0.13, 0.22, K.tideD); B(0, -0.06, -0.36, 0.24, 0.05, 0.22, K.tideC); eyes(c, 0.125, 0.09, -0.2, 0.1, K.amber, 0.7);
+      for (let s = -1; s <= 1; s += 2) { push(); T(s * 0.13, 0.14, 0.02); RZ(-s * 0.9); RX(-0.4 + sin(c.t * 2 + s) * 0.1); for (let i = 0; i < 3; i++) BR(0, 0.12, i * 0.05, i * -0.5, 0, 0, 0.03, 0.26 - i * 0.04, 0.09, i & 1 ? K.fin : K.fin2, 0.4); pop(); } pop(); // frilled ears
+      for (let i = 0; i < 4; i++) BR(0, 1.6 - i * 0.02, 0.2 + i * 0.12, 0.5, 0, 0, 0.04, 0.26 - i * 0.03, 0.14, i & 1 ? K.fin : K.fin2, 0.3);
+      push(); T(0, 1.25, 0.6); for (let i = 0; i < 4; i++) { RX(0.12); RY(c.tail * 0.3 + sin(c.t * 1.5 - i) * 0.1); B(0, 0, 0.13, 0.22 - i * 0.04, 0.2 - i * 0.035, 0.28, i & 1 ? K.tideB : K.tideA); T(0, 0, 0.24); } B(0, 0, 0.12, 0.5, 0.04, 0.26, K.fin2, 0.4); pop();
+      if (c.tamed) { B(0, 1.55, -0.12, 0.5, 0.07, 0.5, K.cloth); B(0, 1.6, -0.12, 0.34, 0.09, 0.38, K.leather); B(0, 1.25, -0.12, 0.72, 0.52, 0.08, K.leather); }
+      pop();
+    },
+
+    arcsentry(c) {
+      const aim = c.st === 'aim', charge = aim ? c.act : c.st === 'recoil' ? c.act * 0.6 : 0, lock = aim && c.stT > 0.7, alert = aim || c.st === 'recoil' || c.scare > 0, pitch = aim && c.puff > 0.4 ? c.puff - 2 : c.dead ? -0.5 : -0.12, sweep = c.st === 'idle' && !c.dead ? c.act : 0, die = c.dead ? smooth(c.deadT / 0.5) * 0.7 : 0;
+      const kick = c.st === 'recoil' ? max(0, 1 - c.stT * 4) * 0.14 : 0, warm = lock ? K.white : alert ? K.red : K.amber;
+      push(); T(0, 1.3 + sin(c.t * 1.7) * 0.02 - die, 0);
+      B(0, 0, 0, 0.62, 0.26, 0.62, K.metA); B(0, 0.02, 0, 0.76, 0.14, 0.44, K.metB); B(0, 0.02, 0, 0.44, 0.14, 0.76, K.metB); B(0, -0.17, 0, 0.32, 0.12, 0.32, K.metC); B(0, -0.24, 0, 0.16, 0.06, 0.16, K.cyan, 0.9);
+      B(0, 0.05, 0.36, 0.4, 0.34, 0.12, K.metC); for (let i = 0; i < 3; i++) B(0, -0.05 + i * 0.1, 0.43, 0.3, 0.05, 0.03, K.lava, 1 + sin(c.t * 5 + i) * 0.2); // exposed heat vents: the weak spot
+      push(); T(0, 0.17, 0); RY(sweep); B(0, 0.04, 0, 0.26, 0.12, 0.26, K.metC); T(0, 0.26, 0); RX(pitch); T(0, 0, kick);
+      B(0, 0, 0, 0.46, 0.34, 0.42, K.metA); B(0, 0.1, -0.02, 0.54, 0.16, 0.36, K.metB); B(0, 0.21, 0.05, 0.3, 0.07, 0.3, K.metC); B(0, 0, -0.24, 0.32, 0.26, 0.08, K.metC); B(0, 0, -0.3, 0.2, 0.2, 0.05, warm, 1.1 + charge * 0.6); B(0, 0, -0.33, 0.09, 0.09, 0.03, lock ? K.red : K.white, 1.3);
+      for (let i = 0; i < 4; i++) { push(); RZ(i * PI / 2 + 0.785 + charge * 3); B(0, 0.2 - charge * 0.05, -0.32 - charge * 0.12, 0.07, 0.06, 0.24, K.metB); B(0, 0.2 - charge * 0.05, -0.46 - charge * 0.12, 0.05, 0.05, 0.05, warm, 0.6 + charge); pop(); } // focusing prongs
+      for (let s = -1; s <= 1; s += 2) { B(s * 0.29, 0, 0.02, 0.07, 0.2, 0.26, K.metC); B(s * 0.33, 0, 0.02, 0.02, 0.06, 0.18, K.cyan, 0.8); BR(s * 0.17, 0.36, 0.12, 0.35, 0, -s * 0.2, 0.025, 0.34, 0.025, K.metC); B(s * 0.2, 0.52, 0.18, 0.05, 0.05, 0.05, warm, 0.5 + max(0, sin(c.t * 6 + s)) * 0.6); }
+      pop(); pop();
+    },
+
+    nullshade(c) {
+      const a = c.act, tight = c.st === 'pulse' ? 1 - a : 0, r = 0.35 + a * 0.16 - tight * 0.16, e = 0.5 + a * 0.6 + tight, t = c.t;
+      push(); T(0, 0.05 + sin(t * 1.4) * 0.03, 0); RX(-clamp(hypot(c.vx, c.vz) * 0.05, 0, 0.25)); if (c.st === 'tired') RZ(sin(t * 8) * 0.06);
+      for (let i = 0; i < 8; i++) {                                                     // a cloak folded round nothing
+        const an = i * TAU / 8; if (i > 4) continue;       // open at the front
+         push(); RY(-an); T(r, 0, 0); RZ(0.12 + a * 0.35 + sin(t * 1.8 + i) * 0.05);
+        B(0, 0.95, 0, 0.05, 0.75, 0.2, i & 1 ? K.voidA : K.voidB); B(0.012, 0.95, 0.09, 0.05, 0.7, 0.02, K.voidC, e); T(0, 0.58, 0); for (let k = 0; k < 3; k++) { RZ(0.1 + sin(t * 2.4 - k + i) * 0.14); B(0, -0.1, 0, 0.045, 0.24, 0.17 - k * 0.045, k & 1 ? K.voidB : K.voidA, k * 0.1); T(0, -0.2, 0); } pop();
+      }
+      for (let i = 0; i < 14; i++) { const h = HASH[i * 5 + 3], q = HASH[i * 7 + 11], an = i * 2.4 + t * (0.3 + h * 0.4), rr = q * r * 0.8, s = 0.035 + h * 0.035; B(cos(an) * rr, 0.55 + ((h * 3 + t * 0.12) % 1) * 0.8, sin(an) * rr, s, s, s, i % 3 ? K.white : i % 2 ? K.voidC : K.crysB, 0.7 + max(0, sin(t * 3 + i * 2)) * 0.8); } // stars inside
+      push(); T(0, 1.5 + a * 0.08, -0.03); RY(c.headYaw * 0.4); RX(c.headPitch * 0.4);
+      for (let i = 0; i < 6; i++) { push(); RZ(i * TAU / 6 + t * 0.4); B(0, 0.2, 0, 0.21, 0.07, 0.16, i & 1 ? K.voidA : K.voidB); B(0, 0.24, -0.02, 0.12, 0.03, 0.17, K.voidC, e); pop(); } // a face that is only a ring
+      B(0, 0, 0.05, 0.3, 0.3, 0.04, K.ink); B(0, 0, -0.02, 0.09 + tight * 0.12, (0.14 + tight * 0.1) * c.eye, 0.05, c.st === 'pulse' ? K.white : K.voidC, 1.3); pop();
+      for (let s = -1; s <= 1; s += 2) { push(); T(s * (r + 0.1), 1.18, 0); RZ(s * (0.35 + a * 0.9)); RX(0.2 + a * 1.1 + sin(t * 1.6 + s) * 0.1); B(0, -0.2, 0, 0.08, 0.4, 0.08, K.voidB); T(0, -0.4, 0); RX(0.5); B(0, -0.18, 0, 0.06, 0.36, 0.06, K.voidA); for (let k = -1; k <= 1; k++) BR(k * 0.05, -0.43, -0.02, 0.2, 0, k * 0.3, 0.025, 0.2, 0.025, K.voidC, 0.7); pop(); }
+      if (a > 0.05) for (let i = 0; i < 9; i++) { const an = i * TAU / 9 - t * 3, rr = 0.7 + a * 0.5 - tight * 0.7; BR(cos(an) * rr, 0.95 + sin(an * 2 + t) * 0.18, sin(an) * rr, 0, -an, 0.5, 0.05, 0.09, 0.26 * a + 0.03, i & 1 ? K.voidC : K.crysB, 1.1); }
+      pop();
+    },
+
+    sporehulk(c) {
+      const p = c.puff, w = c.walk, g = c.gait * (1 - p), br = sin(c.t * 1.5) * 0.02, sh = c.st === 'inflate' ? sin(c.t * 55) * 0.02 * p : 0, W2 = 1 + p * 0.42 + br, e = 0.4 + p * 0.9 + sin(c.t * 2.2) * 0.12;
+      push(); T(sh, abs(sin(w)) * 0.05 * g, 0); RZ(sin(w) * 0.07 * g);
+      for (let s = -1; s <= 1; s += 2) { push(); T(s * 0.32, 0.5, 0.05); RX(sin(w + (s > 0 ? PI : 0)) * 0.55 * g); B(0, -0.2, 0, 0.32, 0.42, 0.36, K.mudA); B(0, -0.44, -0.07, 0.38, 0.12, 0.5, K.mudB); for (let k = -1; k <= 1; k++) B(k * 0.11, -0.45, -0.34, 0.08, 0.09, 0.09, K.bone); pop(); }
+      push(); T(0, 0.92, 0); SC(W2, 1 + p * 0.28, W2);
+      B(0, 0, 0, 0.98, 0.74, 0.84, K.mudA); B(0, 0.06, 0, 0.82, 0.9, 0.7, K.mudB); B(0, 0, 0, 0.8, 0.64, 0.98, K.mudB); B(0, -0.12, -0.42, 0.6, 0.42, 0.2, K.belly, 0.15 + p * 0.6); for (let i = 0; i < 3; i++) B(0, -0.24 + i * 0.13, -0.53, 0.44 - i * 0.05, 0.03, 0.02, K.mudA);
+      for (let i = 0; i < 8; i++) { const an = i * 2.4, y = 0.05 + (i % 4) * 0.12, s = 0.17 + HASH[i + 40] * 0.1 + p * 0.07; B(cos(an) * 0.44, y, 0.12 + abs(sin(an)) * 0.36, s, s, s, i % 3 ? K.spore : K.aqua, e); } // glowing sacs
+      pop();
+      for (let i = 0; i < 4; i++) { push(); T(-0.3 + i * 0.2, 1.32 + p * 0.22 + (i & 1) * 0.05, 0.14 + (i & 1) * 0.14); RZ(-0.3 + i * 0.2 + sin(c.t * 1.4 + i) * 0.05); const h = 0.16 + (i % 3) * 0.07; B(0, h / 2, 0, 0.07, h, 0.07, K.stem); B(0, h, 0, 0.26, 0.07, 0.26, K.capA, 0.2); B(0, h + 0.05, 0, 0.17, 0.06, 0.17, K.capA, 0.35); B(0, h - 0.04, 0, 0.19, 0.03, 0.19, K.spore, e); pop(); } // back mushrooms
+      push(); T(0, 1.05 + p * 0.1, -0.44 - p * 0.18); RY(c.headYaw * 0.4); RX(c.headPitch * 0.25 - p * 0.4); B(0, 0.03, -0.12, 0.5, 0.34, 0.32, K.mudA); B(0, 0.2, -0.1, 0.54, 0.09, 0.36, K.mudB); B(0, -0.14 - p * 0.05, -0.14, 0.44, 0.12, 0.34, K.mudB); for (let i = 0; i < 4; i++) B(-0.15 + i * 0.1, -0.06, -0.3, 0.05, 0.1, 0.05, K.bone); eyes(c, 0.17, 0.08, -0.27, 0.1, K.spore, 1.1); pop();
+      for (let s = -1; s <= 1; s += 2) { push(); T(s * (0.52 + p * 0.22), 1.16, -0.04); RZ(s * (0.18 + p * 0.75)); RX(sin(w + (s > 0 ? 0 : PI)) * 0.5 * g + 0.15); B(0, -0.22, 0, 0.26, 0.5, 0.28, K.mudB); T(0, -0.46, 0); RX(0.35); B(0, -0.2, 0, 0.34, 0.44, 0.34, K.mudA); B(s * 0.12, -0.14, -0.1, 0.16, 0.16, 0.16, K.spore, e); for (let k = -1; k <= 1; k++) B(k * 0.11, -0.44, -0.08, 0.08, 0.12, 0.13, K.bone); pop(); }
+      pop();
+    },
+
+    prism_stalker(c) {
+      const vis = c.glow, w = c.walk, g = c.gait, cr = max(0, c.act), sl = max(0, -c.act), hue = [K.crysP, K.crysB, K.jelC, K.pollen];
+      if (vis < 0.98) penGone = max(penGone, 0.87 * (1 - vis));                           // cloaked: only a few refracting facets remain
+      const e = vis < 0.5 ? 0.6 : 0.1;
+      push(); T(0, 0.72 - cr * 0.24 + c.bob, 0); RX(cr * 0.18 - sl * 0.3);
+      B(0, 0, -0.18, 0.36, 0.34, 0.5, K.glsA, e * 0.5); B(0, 0.02, 0.2, 0.28, 0.27, 0.46, K.glsB, e * 0.5); B(0, -0.13, -0.18, 0.24, 0.12, 0.44, K.glsC, 0.2);
+      for (let i = 0; i < 6; i++) BR(0, 0.22 - i * 0.012, -0.36 + i * 0.16, 0.6, 0, 0, 0.09, 0.26 - abs(i - 2) * 0.03, 0.1, hue[i & 3], 0.5 + sin(c.t * 4 - i) * 0.3); // prism spine
+      for (let s = -1; s <= 1; s += 2) { BR(s * 0.19, 0.04, -0.14, 0, 0, s * 0.3, 0.05, 0.26, 0.34, K.glsC, 0.3); BR(s * 0.16, 0.03, 0.22, 0, 0, s * 0.25, 0.04, 0.2, 0.28, hue[s + 1], 0.4); }
+      for (let i = 0; i < 4; i++) { const s = i & 1 ? 1 : -1, fr = i < 2, ph = i === 0 || i === 3 ? 0 : PI, len = 0.72 - cr * 0.24; push(); T(s * 0.17, -0.04, fr ? -0.28 : 0.32); RZ(s * 0.12); RX(sin(w + ph) * 0.7 * g + (fr ? -sl * 0.5 : sl * 0.7) + (fr ? 0.25 : -0.35)); B(0, -len * 0.24, 0, 0.11, len * 0.5, 0.13, K.glsA, 0.1); T(0, -len * 0.47, 0); RX(fr ? -0.4 : 0.65); B(0, -len * 0.24, 0, 0.07, len * 0.5, 0.08, K.glsB, 0.2); B(0, -len * 0.47, -0.05, 0.09, 0.05, 0.17, K.glsC, 0.3); pop(); }
+      for (let s = -1; s <= 1; s += 2) { push(); T(s * 0.2, 0.12, -0.4); RY(-s * (0.35 - sl * 0.7)); RX(-0.7 - cr * 0.9 + sl * 2.1); B(0, 0.02, -0.16, 0.08, 0.09, 0.34, K.glsA, 0.15); T(0, 0, -0.32); RX(1.5 - cr * 0.5 - sl * 0.9); B(0, 0, -0.26, 0.05, 0.15, 0.56, K.glsC, 0.6); B(0, -0.05, -0.3, 0.025, 0.07, 0.62, K.white, 1.1); BR(0, 0, -0.58, 0.35, 0, 0, 0.035, 0.08, 0.16, K.crysP, 1); pop(); } // folding scythes
+      push(); T(0, 0.12, -0.44); RY(c.headYaw * 0.6); RX(c.headPitch * 0.4 - cr * 0.18); B(0, 0.04, -0.15, 0.24, 0.2, 0.34, K.glsB, e * 0.5); B(0, -0.01, -0.36, 0.14, 0.11, 0.18, K.glsC, 0.2); eyes(c, 0.115, 0.07, -0.22, 0.09, K.crysP, 1.3, false); for (let i = 0; i < 3; i++) BR((i - 1) * 0.09, 0.2, 0.0, 0.8, 0, -(i - 1) * 0.35, 0.05, 0.3 - abs(i - 1) * 0.08, 0.06, hue[i], 0.7); pop();
+      push(); T(0, 0.04, 0.42); for (let i = 0; i < 6; i++) { RX((i ? 0.12 : -0.35) - cr * 0.12); RY(c.tail * 0.35 + sin(c.t * 2 - i * 0.7) * 0.13); B(0, 0, 0.1, 0.13 - i * 0.017, 0.12 - i * 0.016, 0.22, i & 1 ? K.glsA : K.glsB, 0.15); T(0, 0, 0.18); } BR(0, 0, 0.12, 0, 0, 0.785, 0.15, 0.15, 0.24, K.crysB, 0.9); pop();
+      pop();
+    },
+
   };
 
   // Egg shell, pattern and glow colours, taken from each parent.
@@ -2505,6 +2916,8 @@
     mossback: [K.shell2, K.moss2, K.aqua], lumifox: [K.foxB, K.foxC, K.cyan], puffalo: [K.woolB, K.woolC, K.horn], skyray: [K.rayTop2, K.rayBelly, K.cyan],
     glimmerhop: [K.frogB, K.frogBelly, K.lampA], dunestrider: [K.birdB, K.birdC, K.amber], crystalhart: [K.hartB, K.hartA, K.crysP], driftjelly: [K.jelA, K.jelB, K.jelC],
     gloamling: [K.gloB, K.gloC, K.moon], thornmaw: [K.vine2, K.petal, K.pollen], lantern_widow: [K.widB, K.widC, K.lamp], shardback: [K.shaB, K.shaD, K.shaC], mirewisp: [K.mirB, K.bone, K.mirC], screechwing: [K.batB, K.batC, K.red],
+    hoverling: [K.pearl, K.fin, K.cyan], prismback: [K.crys2, K.crysB, K.crysP], petalwing: [K.fuzzB, K.petal, K.pollen], tidestrider: [K.tideB, K.tideC, K.aqua],
+    arcsentry: [K.metB, K.metC, K.cyan], nullshade: [K.voidA, K.voidB, K.voidC], sporehulk: [K.mudB, K.capA, K.spore], prism_stalker: [K.glsB, K.glsC, K.crysP],
   };
   const EGG_TIERS = [[0.045, 0.24, 0.09], [0.14, 0.36, 0.11], [0.255, 0.4, 0.13], [0.375, 0.34, 0.12], [0.475, 0.23, 0.09], [0.535, 0.12, 0.05]]; // height, width, thickness
   models.egg = (c) => {
@@ -2576,11 +2989,40 @@
   }
 
   /** Flat ring of tiles around a danger spot. */
+  /** Two-bone limb in world space, knee pushed upward. */
+  function ikLimb(hx, hy, hz, fx, fy, fz, A, Bn, w1, w2, colA, colB, colJ) {
+    let dx = fx - hx, dy = fy - hy, dz = fz - hz, d = hypot(dx, dy, dz) || 0.01; dx /= d; dy /= d; dz /= d; d = clamp(d, abs(A - Bn) + 0.02, A + Bn - 0.02);
+    const k = (A * A - Bn * Bn + d * d) / (2 * d), hgt = sqrt(max(0, A * A - k * k));
+    let ox = fx - hx, oz = fz - hz; const ol = hypot(ox, oz) || 1; ox /= ol; oz /= ol;
+    let ux = ox * 0.6 - dx * (ox * 0.6 * dx + dy + oz * 0.6 * dz), uy = 1 - dy * (ox * 0.6 * dx + dy + oz * 0.6 * dz), uz = oz * 0.6 - dz * (ox * 0.6 * dx + dy + oz * 0.6 * dz); const ul = hypot(ux, uy, uz) || 1; ux /= ul; uy /= ul; uz /= ul;
+    const kx = hx + dx * k + ux * hgt, ky = hy + dy * k + uy * hgt, kz = hz + dz * k + uz * hgt, ex = hx + dx * d, ey = hy + dy * d, ez = hz + dz * d;
+    bone(hx, hy, hz, kx, ky, kz, w1, w1, colA); bone(kx, ky, kz, ex, ey, ez, w2, w2, colB); B(kx, ky, kz, w1 * 1.35, w1 * 1.35, w1 * 1.35, colJ, 0.5); B(ex, ey + w2 * 0.4, ez, w2 * 2.4, w2 * 0.8, w2 * 2.4, colA);
+  }
+  /** Sentry extras that live in world space: legs, searchlight pool, aiming line. */
+  function drawSentry(c) {
+    const s = c.scale, die = c.dead ? smooth(c.deadT / 0.5) * 0.7 : 0, by = c.y + c.stepOff + (1.24 - die) * s;
+    for (let i = 0; i < 3; i++) { const l = c.legs[i], a = c.yaw + PI / 3 + i * TAU / 3, out1 = die * 0.8; ikLimb(c.x - sin(a) * 0.32 * s, by, c.z - cos(a) * 0.32 * s, l.x - sin(a) * out1, l.y, l.z - cos(a) * out1, 0.85 * s, 1.1 * s, 0.13 * s, 0.085 * s, K.metB, K.metA, K.cyan); }
+    if (c.dead) return;
+    const ey = c.y + SENTRY_EYE * s;
+    if (c.st === 'aim' && c.puff > 0.4) {                // thin and warm while it tracks, thick and white once locked
+      const p = c.puff - 2, cp = cos(p), fx = -sin(c.yaw) * cp, fy = sin(p), fz = -cos(c.yaw) * cp, lock = c.stT > 0.7, ox = c.x + fx * 0.5 * s, oy = ey + fy * 0.5 * s, oz = c.z + fz * 0.5 * s;
+      const h = W.raycast(ox, oy, oz, fx, fy, fz, 34), len = h ? h.dist : 34;
+      if (lock) R.beam(ox, oy, oz, ox + fx * len, oy + fy * len, oz + fz * len, 0.05, 1, 0.95, 1); else R.beam(ox, oy, oz, ox + fx * len, oy + fy * len, oz + fz * len, 0.022 + c.act * 0.025, 1, 0.3, 0.25);
+    } else if (c.st === 'idle' && !c.captive) {          // pool of light where the lamp is pointing
+      const a = c.yaw + c.act, hot = c.scare > 0 || c.seen, d = 5.5, x = c.x - sin(a) * d, z = c.z - cos(a) * d, y = groundNear(x, c.y + 0.6, z, 1, 5);
+      groundRing(x, y, z, 1.5, hot ? K.red : K.amber, c.t * 0.5, 0.8); groundRing(x, y, z, 0.8, hot ? K.red : K.amber, -c.t * 0.5, 0.45);
+    }
+  }
   function groundRing(x, y, z, r, col, spin, e) {
     const n = r > 1.8 ? 14 : 10;
     for (let i = 0; i < n; i++) { const a = spin + i * TAU / n; BR(x + cos(a) * r, y + 0.05, z + sin(a) * r, 0, -a, 0, 0.12, 0.06, r * 3.6 / n, col, e); }
   }
   function drawShot(p) {
+    if (p.type === 'bolt') {
+      const v = hypot(p.vx, p.vy, p.vz) || 1, x = p.x - p.vx / v * 1.5, y = p.y - p.vy / v * 1.5, z = p.z - p.vz / v * 1.5;
+      R.beam(p.x, p.y, p.z, x, y, z, 0.16, 0.3, 0.9, 1); R.beam(p.x, p.y, p.z, x, y, z, 0.07, 1, 1, 1); B(p.x, p.y, p.z, 0.24, 0.24, 0.24, K.white, 1.4);
+      return;
+    }
     push(); T(p.x, p.y, p.z); RY(p.t * 5); RX(p.t * 7); const s = p.size;
     if (p.type === 'orb') { B(0, 0, 0, s, s, s, K.mirC, 1.2); B(0, 0, 0, s * 1.25, s * 0.5, s * 0.5, K.aqua, 1); B(0, 0, 0, s * 0.5, s * 1.25, s * 0.5, K.white, 1.2); } else if (p.type === 'rock') { B(0, 0, 0, s * 1.5, s * 1.3, s * 1.4, K.basB); B(0, 0, 0, s * 1.56, s * 0.3, s * 1.46, K.lava, 1.2); B(0, 0, 0, s * 0.4, s * 1.4, s * 1.5, K.lavaHot, 1.2); } else for (let k = 0; k < 3; k++) BR(0, 0, 0, k, k * 2, 0, s * 1.4, 0.07, 0.07, K.silk, 0.4);
     pop();
@@ -2590,6 +3032,12 @@
     if (h.type === 'ring') {
       const rad = h.t * 9, n = clamp(floor(rad * 4), 10, 40), hgt = 0.55 * (1 - rad / h.r * 0.5);
       for (let q = 0; q < n; q++) { const a = q * TAU / n + h.spin; BR(h.x + cos(a) * rad, h.y + hgt / 2, h.z + sin(a) * rad, 0, -a, 0, 0.35, hgt, rad * 6.3 / n, q & 1 ? K.lava : K.lavaHot, 1.1); }
+      return;
+    }
+    if (h.type === 'spore') {
+      const fade = clamp(min((h.fuse - h.t) * 1.2, h.t * 3), 0.02, 1);
+      groundRing(h.x, h.y, h.z, h.r, K.spore, h.spin + h.t * 0.3, 0.7 * fade);
+      for (let i = 0; i < 22; i++) { const a = i * 2.4 + h.spin + h.t * 0.12, r = sqrt((i + 0.5) / 22) * h.r * 0.92, s = (0.2 + HASH[i + 60] * 0.24) * fade * (1 + sin(h.t * 2 + i) * 0.15); BR(h.x + cos(a) * r, h.y + 0.3 + HASH[i + 90] * 1.3 + sin(h.t * 1.3 + i * 2) * 0.15, h.z + sin(a) * r, h.t * 0.4 + i, i, 0, s, s, s, i % 4 ? K.spore : K.aqua, 0.55 + 0.35 * sin(h.t * 3 + i)); }
       return;
     }
     if (h.type === 'web') {
@@ -2615,6 +3063,7 @@
     const cam = R.cam && R.cam.pos && R.cam.b ? R.cam : null;
     const ex = cam ? cam.pos[0] : L.x, ey = cam ? cam.pos[1] : L.y, ez = cam ? cam.pos[2] : L.z;
     const fx = cam ? -cam.b[0] : L.lx, fy = cam ? -cam.b[1] : L.ly, fz = cam ? -cam.b[2] : L.lz;
+    let lamp = 0;
     for (let i = 0; i < list.length; i++) {
       const c = list[i];
       if (c.boss) { identity(); drawBoss(c); continue; }
@@ -2628,7 +3077,8 @@
       let sq = c.squash;
       const fall = c.dead ? smooth(c.deadT / 0.45) : 0;
       if (c.dead) { sq *= 1 - fall * 0.35; penGone = clamp((c.deadT - 0.4) / (deathTime(c) - 0.45), 0, 1); }
-      if (c.legs) drawWidowLegs(c);
+      if (c.key === 'lantern_widow') drawWidowLegs(c); else if (c.key === 'arcsentry') drawSentry(c);
+      if (c.key === 'hoverling' && c.glow > 0.02) lamp = max(lamp, c.glow * c.scale * clamp(1.15 - sqrt(d2) / 16, 0, 1)); // a tamed one is a lantern
       push(); T(c.x, c.y + c.stepOff, c.z); RY(c.yaw);
       if (c.scale !== 1) SC(c.scale, c.scale, c.scale);
       if (fall && !c.sp.rooted && !c.legs) { if (c.sp.elite) RX(-fall * 0.5); else { T(0, c.hw * fall * 0.6, 0); RZ(c.side * fall * 1.35); } }
@@ -2636,6 +3086,7 @@
       models[c.key](c);
       pop();
     }
+    if (lamp > 0 && R.lamp !== undefined) R.lamp = max(R.lamp, min(1, lamp)); // main eases it back down each frame
     penFlash = 0; penGone = 0; penTint = 1; penLight = 1; penIndex = 0; identity();
     for (let i = 0; i < projectiles.length; i++) if (projectiles[i].on) drawShot(projectiles[i]);
     for (let i = 0; i < hazards.length; i++) if (hazards[i].on) drawHazard(hazards[i]);
@@ -2730,7 +3181,7 @@
   function reset() {
     list.length = 0; index.clear(); projectiles.length = 0; hazards.length = 0; fxQueue = [];
     bestiary.clear(); defeated.clear(); viewById.clear(); views.length = 0;
-    totems = []; totemsNext = []; scanI = 0; scanWho = 0; spawnT = 1; tickT = 0; lairGen = null; lairCache = null;
+    totems = []; totemsNext = []; scanI = 0; scanWho = 0; spawnT = 1; tickT = 0; lairGen = null; lairCache = null; homeGen = null;
     lastRay.creature = null; lastSnap = -1; clockOffset = null; Creatures.boss = null;
     if (GW.player) { GW.player.slowT = 0; if (GW.player.riding) GW.player.riding = null; }
   }
